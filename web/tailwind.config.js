@@ -1,0 +1,83 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: ['./index.html', './src/**/*.{ts,tsx}'],
+  theme: {
+    extend: {
+      colors: {
+        ink: {
+          950: '#07070A',
+          900: '#0C0C10',
+          850: '#101015',
+          800: '#15151B',
+          700: '#1C1C23',
+          600: '#26262F',
+          500: '#34343E',
+          400: '#4E4E5A',
+          300: '#777784',
+          200: '#A1A1AD',
+          100: '#D2D2DC',
+          50: '#F3F3F7',
+        },
+        amber: { DEFAULT: '#FFB524', soft: '#FFD166', deep: '#E08A00', dim: '#8A6212' },
+        ember: '#FF7A1A',
+        srank: '#FFB524',
+        arank: '#C77DFF',
+        brank: '#4CC9F0',
+        el: {
+          electric: '#8B7CFF',
+          fire: '#FF6B4A',
+          ice: '#5CC8FF',
+          physical: '#C9CDD6',
+          ether: '#C48FFF',
+          wind: '#5EE6A8',
+          frost: '#8FE3FF',
+          lumiflux: '#FFD166',
+        },
+        sp: {
+          attack: '#FF6B6B',
+          stun: '#FFB524',
+          anomaly: '#B26BFF',
+          support: '#4CC9F0',
+          defense: '#5EE6A8',
+          armorer: '#F2C14E',
+        },
+      },
+      fontFamily: {
+        sans: ['"Noto Sans SC"', '"PingFang SC"', '"Microsoft YaHei UI"', '"Microsoft YaHei"', 'system-ui', 'sans-serif'],
+        display: ['Bahnschrift', '"DIN Alternate"', '"Oswald"', '"Noto Sans SC"', '"PingFang SC"', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono"', '"Cascadia Mono"', '"SFMono-Regular"', 'Consolas', 'monospace'],
+      },
+      borderRadius: { xl2: '1.25rem', xl3: '1.75rem' },
+      boxShadow: {
+        card: 'inset 0 1px 0 0 rgba(255,255,255,0.035), 0 12px 32px -14px rgba(0,0,0,0.65)',
+        lift: 'inset 0 1px 0 0 rgba(255,255,255,0.05), 0 20px 44px -16px rgba(0,0,0,0.75)',
+        glow: '0 0 0 1px rgba(255,181,36,0.45), 0 12px 40px -12px rgba(255,181,36,0.45)',
+        'glow-sm': '0 0 0 1px rgba(255,181,36,0.3)',
+      },
+      backgroundImage: {
+        noise:
+          "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
+        hazard: 'repeating-linear-gradient(135deg, rgba(255,181,36,0.95) 0 8px, rgba(12,12,16,0.95) 8px 16px)',
+        grid: 'linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)',
+        'radial-fade': 'radial-gradient(ellipse at top, rgba(255,181,36,0.12), transparent 60%)',
+      },
+      backgroundSize: { grid: '32px 32px' },
+      keyframes: {
+        'fade-up': { from: { opacity: '0', transform: 'translateY(10px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
+        'fade-in': { from: { opacity: '0' }, to: { opacity: '1' } },
+        'scale-in': { from: { opacity: '0', transform: 'scale(0.96)' }, to: { opacity: '1', transform: 'scale(1)' } },
+        shimmer: { from: { backgroundPosition: '-200% 0' }, to: { backgroundPosition: '200% 0' } },
+        'pulse-soft': { '0%, 100%': { opacity: '1' }, '50%': { opacity: '0.55' } },
+      },
+      animation: {
+        'fade-up': 'fade-up 0.4s cubic-bezier(.2,.7,.2,1) both',
+        'fade-in': 'fade-in 0.3s ease-out both',
+        'scale-in': 'scale-in 0.25s cubic-bezier(.2,.7,.2,1) both',
+        shimmer: 'shimmer 1.6s linear infinite',
+        'pulse-soft': 'pulse-soft 1.6s ease-in-out infinite',
+      },
+      typography: { DEFAULT: { css: { color: '#D2D2DC' } } },
+    },
+  },
+  plugins: [],
+}

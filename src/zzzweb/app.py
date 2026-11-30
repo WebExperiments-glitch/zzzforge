@@ -22,6 +22,7 @@ from zzzforge.dataset import Dataset, DatasetError
 from zzzforge.panel import character_panel
 from .assets import AssetCache, basename, character_image
 from .profile import fetch as profile_fetch, load_disc_store, normalise as profile_normalise
+from .official import OfficialError, fetch_roles as official_roles, full_profile as official_full
 from .build import (
     GROUP_ZH, build_panel, character_summary, compute, panel_json, resolve_enums,
     skill_table, weapon_summary,
@@ -485,6 +486,36 @@ def create_app(data_dir: str | None = None, web_dist: str | None = None) -> Fast
         data = profile_normalise(ctx.dataset, result.payload, ctx.disc_store())
         data["fetched_at"] = int(result.fetched_at)
         return data
+
+    # ------------------------------------------------------------ official --
+    @app.post("/api/official/roles")
+    def official_role_list(body: dict) -> dict:
+        """List ZZZ accounts bound to a 米游社 cookie.
+
+        The cookie arrives in the JSON body and is never written to disk.
+        """
+        cookie = str(body.get("cookie") or "").strip()
+        if not cookie:
+            raise HTTPException(400, "请先填入米游社 Cookie")
+        try:
+            return {"roles": official_roles(cookie)}
+        except OfficialError as exc:
+            raise HTTPException(exc.status, str(exc)) from exc
+
+    @app.post("/api/official/profile")
+    def official_profile(body: dict) -> dict:
+        """Full owned roster plus graduation diagnosis from 米游社."""
+        cookie = str(body.get("cookie") or "").strip()
+        uid = str(body.get("uid") or "").strip()
+        region = str(body.get("region") or "").strip()
+        if not cookie:
+            raise HTTPException(400, "请先填入米游社 Cookie")
+        if not uid or not region:
+            raise HTTPException(400, "缺少 uid 或 region，请先获取账号列表")
+        try:
+            return official_full(ctx.dataset, cookie, uid, region)
+        except OfficialError as exc:
+            raise HTTPException(exc.status, str(exc)) from exc
 
     # -------------------------------------------------------------- assets --
     @app.get("/api/img/{name}")

@@ -1,0 +1,499 @@
+{
+  "_schema": {
+    "version": "1.0",
+    "source": "nanoka.cc 3.3 中文 desc2/desc4，人工翻译",
+    "stat_naming": "对齐 frzyc libs/zzz/formula 的 tag 命名",
+    "units": {
+      "pct": "小数，0.08 = 8%",
+      "points": "绝对值，用于异常精通/异常掌控等点数型属性"
+    },
+    "condition_kinds": [
+      "always",
+      "skillUse / skillHit / skillCrit  —— 自身招式事件",
+      "teamSkillUse / teamSkillHit      —— 队友招式事件",
+      "enemyState                       —— 敌人处于指定异常状态",
+      "selfPanel / selfPanelTier        —— 依赖自身最终面板（必须在求解时迭代到不动点）",
+      "specialty                        —— 职业限定（stun/attack/anomaly/support/defense/armorer）",
+      "stance                           —— 前台/后台",
+      "enterField                       —— 入场方式",
+      "teamElement                      —— 队伍中存在指定属性角色"
+    ],
+    "scope": ["self", "team"],
+    "confidence": ["verified（与 frzyc 实现逐条对照过）", "parsed（本轮翻译）", "manual（存疑待核）"]
+  },
+
+  "sets": [
+    {
+      "id": 31000, "key": "WoodpeckerElectro", "name": "啄木鸟电音",
+      "confidence": "parsed",
+      "set2": { "raw": "暴击率+8%。", "conditions": [{"kind": "always"}],
+        "effects": [{"stat": "crit_", "value": 0.08, "unit": "pct"}], "scope": "self" },
+      "set4": {
+        "raw": "[普通攻击]、[闪避反击]或[强化特殊技]命中敌人并触发暴击时，分别为装备者提供1层增益效果，每层增益效果使装备者的攻击力提升9%，持续6秒，不同招式分别结算持续时间。",
+        "conditions": [{"kind": "skillCrit", "skills": ["basic", "dodgeCounter", "exSpecial"]}],
+        "effects": [{"stat": "atk_", "value": 0.09, "unit": "pct", "perStack": true}],
+        "scope": "self", "duration": 6, "maxStacks": 3, "independentTimers": true,
+        "refreshOnRetrigger": true
+      }
+    },
+    {
+      "id": 31100, "key": "PufferElectro", "name": "河豚电音",
+      "confidence": "parsed",
+      "set2": { "raw": "穿透率+8%。", "conditions": [{"kind": "always"}],
+        "effects": [{"stat": "pen_", "value": 0.08, "unit": "pct"}], "scope": "self" },
+      "set4": {
+        "raw": "[终结技]造成的伤害提升20%；发动[终结技]时，装备者的攻击力提升15%，持续12秒。",
+        "conditions": [{"kind": "always"}],
+        "effects": [
+          {"stat": "ult_dmg_", "value": 0.20, "unit": "pct"},
+          {"stat": "atk_", "value": 0.15, "unit": "pct", "subTrigger": {"kind": "skillUse", "skills": ["ult"]}}
+        ],
+        "scope": "self", "duration": 12, "maxStacks": 1
+      }
+    },
+    {
+      "id": 31200, "key": "ShockstarDisco", "name": "震星迪斯科",
+      "confidence": "parsed",
+      "set2": { "raw": "冲击力+6%。", "conditions": [{"kind": "always"}],
+        "effects": [{"stat": "impact", "value": 0.06, "unit": "pct"}], "scope": "self" },
+      "set4": {
+        "raw": "[普通攻击]、[冲刺攻击]、[闪避反击]对主要攻击目标造成的失衡值提升20%。",
+        "conditions": [{"kind": "skillUse", "skills": ["basic", "dash", "dodgeCounter"]}],
+        "effects": [{"stat": "dazeInc_", "value": 0.20, "unit": "pct"}],
+        "scope": "self", "targetRestriction": "mainTarget"
+      }
+    },
+    {
+      "id": 31300, "key": "FreedomBlues", "name": "自由蓝调",
+      "confidence": "parsed",
+      "set2": { "raw": "异常精通+30点。", "conditions": [{"kind": "always"}],
+        "effects": [{"stat": "anomProf", "value": 30, "unit": "points"}], "scope": "self" },
+      "set4": {
+        "raw": "[强化特殊技]命中敌人时，根据装备者的属性类型，使目标对应属性异常积蓄抗性降低20%，持续8秒，相同属性类型的效果不可叠加。",
+        "conditions": [{"kind": "skillHit", "skills": ["exSpecial"]}],
+        "effects": [{"stat": "enemyAnomBuildupRes_", "value": -0.20, "unit": "pct", "elementBound": true}],
+        "scope": "enemy", "duration": 8, "nonStackingSameElement": true
+      }
+    },
+    {
+      "id": 31400, "key": "HormonePunk", "name": "激素朋克",
+      "confidence": "parsed",
+      "set2": { "raw": "攻击力+10%。", "conditions": [{"kind": "always"}],
+        "effects": [{"stat": "atk_", "value": 0.10, "unit": "pct"}], "scope": "self" },
+      "set4": {
+        "raw": "成为接战状态下的当前操作角色时，装备者的攻击力提升25%，持续10秒，20秒内最多触发一次。",
+        "conditions": [{"kind": "enterField", "via": "combat"}],
+        "effects": [{"stat": "atk_", "value": 0.25, "unit": "pct"}],
+        "scope": "self", "duration": 10, "cooldown": 20
+      }
+    },
+    {
+      "id": 31500, "key": "SoulRock", "name": "灵魂摇滚",
+      "confidence": "parsed", "dpsRelevant": false,
+      "set2": { "raw": "防御力+16%。", "conditions": [{"kind": "always"}],
+        "effects": [{"stat": "def_", "value": 0.16, "unit": "pct"}], "scope": "self" },
+      "set4": {
+        "raw": "受到敌方攻击并损失生命值时，装备者受到的伤害降低40%，持续2.5秒，15秒内最多触发一次。",
+        "conditions": [{"kind": "takeDamage"}],
+        "effects": [{"stat": "dmgReduction_", "value": 0.40, "unit": "pct"}],
+        "scope": "self", "duration": 2.5, "cooldown": 15, "nonDPS": true
+      }
+    },
+    {
+      "id": 31600, "key": "SwingJazz", "name": "摇摆爵士",
+      "confidence": "parsed",
+      "set2": { "raw": "能量自动回复+20%。", "conditions": [{"kind": "always"}],
+        "effects": [{"stat": "enerRegen", "value": 0.20, "unit": "pct"}], "scope": "self" },
+      "set4": {
+        "raw": "发动[连携技]或[终结技]时，全队角色造成的伤害提升15%，持续12秒，同名被动效果之间不可叠加。",
+        "conditions": [{"kind": "skillUse", "skills": ["chain", "ult"]}],
+        "effects": [{"stat": "dmg_", "value": 0.15, "unit": "pct"}],
+        "scope": "team", "duration": 12, "nonStackingSameName": true
+      }
+    },
+    {
+      "id": 31800, "key": "ChaosJazz", "name": "混沌爵士",
+      "confidence": "parsed",
+      "set2": { "raw": "异常精通+30点。", "conditions": [{"kind": "always"}],
+        "effects": [{"stat": "anomProf", "value": 30, "unit": "points"}], "scope": "self" },
+      "set4": {
+        "raw": "火属性伤害和电属性伤害提升15%；位于后场时，[强化特殊技]和[支援攻击]造成的伤害提升20%，换入前场后，该增益效果仍然保留，持续5秒，保留效果7.5秒内最多触发一次。",
+        "conditions": [{"kind": "always"}],
+        "effects": [
+          {"stat": "fire_dmg_", "value": 0.15, "unit": "pct"},
+          {"stat": "electric_dmg_", "value": 0.15, "unit": "pct"},
+          {"stat": "ex_dmg_", "value": 0.20, "unit": "pct", "subTrigger": {"kind": "stance", "value": "offField"}},
+          {"stat": "assist_dmg_", "value": 0.20, "unit": "pct", "subTrigger": {"kind": "stance", "value": "offField"}}
+        ],
+        "scope": "self", "duration": 5, "cooldown": 7.5, "lingerAfterSwap": true
+      }
+    },
+    {
+      "id": 31900, "key": "ProtoPunk", "name": "原始朋克",
+      "confidence": "parsed", "dpsRelevant": false,
+      "set2": { "raw": "施加的护盾值提升15%。", "conditions": [{"kind": "always"}],
+        "effects": [{"stat": "shield_", "value": 0.15, "unit": "pct"}], "scope": "self" },
+      "set4": {
+        "raw": "队伍中任意角色发动[招架支援]或[回避支援]时，全队角色造成的伤害提升15%，持续10秒，同名被动效果之间不可叠加。",
+        "conditions": [{"kind": "teamSkillUse", "skills": ["parryAssist", "evadeAssist"]}],
+        "effects": [{"stat": "dmg_", "value": 0.15, "unit": "pct"}],
+        "scope": "team", "duration": 10, "nonStackingSameName": true
+      }
+    },
+    {
+      "id": 32200, "key": "InfernoMetal", "name": "炎狱重金属",
+      "confidence": "parsed",
+      "set2": { "raw": "火属性伤害+10%。", "conditions": [{"kind": "always"}],
+        "effects": [{"stat": "fire_dmg_", "value": 0.10, "unit": "pct"}], "scope": "self" },
+      "set4": {
+        "raw": "攻击命中处于[灼烧]状态下的敌人时，装备者的暴击率提升28%，持续8秒。",
+        "conditions": [{"kind": "enemyState", "states": ["burn"]}],
+        "effects": [{"stat": "crit_", "value": 0.28, "unit": "pct"}],
+        "scope": "self", "duration": 8, "refreshOnRetrigger": true
+      }
+    },
+    {
+      "id": 32300, "key": "ChaoticMetal", "name": "混沌重金属",
+      "confidence": "parsed",
+      "set2": { "raw": "以太伤害+10%。", "conditions": [{"kind": "always"}],
+        "effects": [{"stat": "ether_dmg_", "value": 0.10, "unit": "pct"}], "scope": "self" },
+      "set4": {
+        "raw": "装备者的暴击伤害提升20%，队伍中任意角色触发[侵蚀]伤害时，该增益效果额外提升5.5%，最多叠加6层，持续8秒，重复触发时刷新持续时间。",
+        "conditions": [{"kind": "always"}],
+        "effects": [
+          {"stat": "crit_dmg_", "value": 0.20, "unit": "pct"},
+          {"stat": "crit_dmg_", "value": 0.055, "unit": "pct", "perStack": true,
+           "subTrigger": {"kind": "teamEnemyState", "states": ["corruption"], "event": "damage"}}
+        ],
+        "scope": "self", "duration": 8, "maxStacks": 6, "refreshOnRetrigger": true
+      }
+    },
+    {
+      "id": 32400, "key": "ThunderMetal", "name": "雷暴重金属",
+      "confidence": "parsed",
+      "set2": { "raw": "电属性伤害+10%。", "conditions": [{"kind": "always"}],
+        "effects": [{"stat": "electric_dmg_", "value": 0.10, "unit": "pct"}], "scope": "self" },
+      "set4": {
+        "raw": "当场上存在处于[感电]状态下的敌人时，装备者的攻击力提升28%。",
+        "conditions": [{"kind": "enemyState", "states": ["shock"]}],
+        "effects": [{"stat": "atk_", "value": 0.28, "unit": "pct"}],
+        "scope": "self", "duration": null, "persistentWhileCondition": true
+      }
+    },
+    {
+      "id": 32500, "key": "PolarMetal", "name": "极地重金属",
+      "confidence": "parsed",
+      "set2": { "raw": "冰属性伤害+10%。", "conditions": [{"kind": "always"}],
+        "effects": [{"stat": "ice_dmg_", "value": 0.10, "unit": "pct"}], "scope": "self" },
+      "set4": {
+        "raw": "[普通攻击]和[冲刺攻击]造成的伤害提升20%，队伍中任意角色对敌人施加[冻结]或触发[碎冰]效果时，该增益效果额外提升20%，持续12秒。",
+        "conditions": [{"kind": "always"}],
+        "effects": [
+          {"stat": "basic_dmg_", "value": 0.20, "unit": "pct"},
+          {"stat": "dash_dmg_", "value": 0.20, "unit": "pct"},
+          {"stat": "basic_dmg_", "value": 0.20, "unit": "pct",
+           "subTrigger": {"kind": "teamEnemyState", "states": ["freeze", "shatter"]}},
+          {"stat": "dash_dmg_", "value": 0.20, "unit": "pct",
+           "subTrigger": {"kind": "teamEnemyState", "states": ["freeze", "shatter"]}}
+        ],
+        "scope": "self", "duration": 12
+      }
+    },
+    {
+      "id": 32600, "key": "FangedMetal", "name": "獠牙重金属",
+      "confidence": "parsed",
+      "set2": { "raw": "物理伤害+10%。", "conditions": [{"kind": "always"}],
+        "effects": [{"stat": "physical_dmg_", "value": 0.10, "unit": "pct"}], "scope": "self" },
+      "set4": {
+        "raw": "队伍中任意角色对敌人施加[强击]效果时，装备者对目标造成的伤害提升35%，持续12秒。",
+        "conditions": [{"kind": "teamEnemyState", "states": ["assault"], "event": "apply"}],
+        "effects": [{"stat": "dmg_", "value": 0.35, "unit": "pct"}],
+        "scope": "self", "duration": 12, "targetRestriction": "affectedEnemy"
+      }
+    },
+    {
+      "id": 32700, "key": "BranchBladeSong", "name": "折枝剑歌",
+      "confidence": "verified",
+      "set2": { "raw": "暴击伤害+16%。", "conditions": [{"kind": "always"}],
+        "effects": [{"stat": "crit_dmg_", "value": 0.16, "unit": "pct"}], "scope": "self" },
+      "set4": {
+        "raw": "异常掌控大于等于115点时，装备者的暴击伤害提升30%；队伍中任意角色对敌人施加[冻结]或触发[碎冰]效果时，装备者的暴击率提升12%，持续15秒。",
+        "conditions": [{"kind": "always"}],
+        "effects": [
+          {"stat": "crit_dmg_", "value": 0.30, "unit": "pct",
+           "subTrigger": {"kind": "selfPanel", "stat": "anomMas", "op": ">=", "value": 115}},
+          {"stat": "crit_", "value": 0.12, "unit": "pct",
+           "subTrigger": {"kind": "teamEnemyState", "states": ["freeze", "shatter"]}}
+        ],
+        "scope": "self", "duration": 15,
+        "requiresFixedPoint": true,
+        "_frzycRef": "set4_passive: cmpGE(own.final.anomMas,115,0.3); set4_cond: apply_or_trigger.ifOn(0.12)"
+      }
+    },
+    {
+      "id": 32800, "key": "AstralVoice", "name": "静听嘉音",
+      "confidence": "parsed",
+      "set2": { "raw": "攻击力+10%。", "conditions": [{"kind": "always"}],
+        "effects": [{"stat": "atk_", "value": 0.10, "unit": "pct"}], "scope": "self" },
+      "set4": {
+        "raw": "队伍中任意角色通过[快速支援]入场时，全队角色获得1层[嘉音]，最多叠加3层，持续15秒，重复触发时刷新持续时间，每拥有1层[嘉音]，通过[快速支援]入场的角色造成的伤害提升8%，同名被动效果之间不可叠加。",
+        "conditions": [{"kind": "teamEnterField", "via": "quickAssist"}],
+        "effects": [{"stat": "dmg_", "value": 0.08, "unit": "pct", "perStack": true}],
+        "scope": "team", "duration": 15, "maxStacks": 3, "refreshOnRetrigger": true,
+        "restriction": "仅作用于通过快速支援入场的角色"
+      }
+    },
+    {
+      "id": 32900, "key": "ShadowHarmony", "name": "如影相随",
+      "confidence": "parsed",
+      "set2": { "raw": "[追加攻击]和[冲刺攻击]造成的伤害提升15%。", "conditions": [{"kind": "always"}],
+        "effects": [
+          {"stat": "followup_dmg_", "value": 0.15, "unit": "pct"},
+          {"stat": "dash_dmg_", "value": 0.15, "unit": "pct"}
+        ], "scope": "self" },
+      "set4": {
+        "raw": "[追加攻击]或[冲刺攻击]命中敌人时，若造成的伤害与装备者的属性一致，则获得1层增益效果，同一招式内最多触发一次；每拥有1层增益效果，装备者的攻击力提升4%，暴击率提升4%，最多叠加3层，持续15秒，重复触发时刷新持续时间。",
+        "conditions": [{"kind": "skillHit", "skills": ["followup", "dash"], "requireSameElement": true}],
+        "effects": [
+          {"stat": "atk_", "value": 0.04, "unit": "pct", "perStack": true},
+          {"stat": "crit_", "value": 0.04, "unit": "pct", "perStack": true}
+        ],
+        "scope": "self", "duration": 15, "maxStacks": 3, "refreshOnRetrigger": true,
+        "oncePerSkill": true
+      }
+    },
+    {
+      "id": 33000, "key": "PhaethonsMelody", "name": "法厄同之歌",
+      "confidence": "parsed",
+      "set2": { "raw": "异常掌控+8%。", "conditions": [{"kind": "always"}],
+        "effects": [{"stat": "anomMas", "value": 0.08, "unit": "pct"}], "scope": "self" },
+      "set4": {
+        "raw": "队伍中任意角色发动[强化特殊技]时，装备者的异常精通提升45点，持续8秒；如果发动[强化特殊技]的角色不是装备者本人时，装备者造成的以太伤害提升25%。",
+        "conditions": [{"kind": "teamSkillUse", "skills": ["exSpecial"]}],
+        "effects": [
+          {"stat": "anomProf", "value": 45, "unit": "points"},
+          {"stat": "ether_dmg_", "value": 0.25, "unit": "pct",
+           "subTrigger": {"kind": "notSelf", "event": "skillUse", "skills": ["exSpecial"]}}
+        ],
+        "scope": "self", "duration": 8
+      }
+    },
+    {
+      "id": 33100, "key": "YunkuiTales", "name": "云岿如我",
+      "confidence": "parsed",
+      "set2": { "raw": "生命值+10%", "conditions": [{"kind": "always"}],
+        "effects": [{"stat": "hp_", "value": 0.10, "unit": "pct"}], "scope": "self" },
+      "set4": {
+        "raw": "发动[强化特殊技]、[连携技]、[终结技]时，暴击率提升4%，最多叠加3层，持续15秒，重复触发时刷新持续时间，拥有3层效果时，造成的贯穿伤害提升10%。",
+        "conditions": [{"kind": "skillUse", "skills": ["exSpecial", "chain", "ult"]}],
+        "effects": [
+          {"stat": "crit_", "value": 0.04, "unit": "pct", "perStack": true},
+          {"stat": "sheer_dmg_", "value": 0.10, "unit": "pct", "subTrigger": {"kind": "stacksAtLeast", "count": 3}}
+        ],
+        "scope": "self", "duration": 15, "maxStacks": 3, "refreshOnRetrigger": true
+      }
+    },
+    {
+      "id": 33200, "key": "KingOfTheSummit", "name": "山大王",
+      "confidence": "verified",
+      "set2": { "raw": "攻击造成的失衡值提升6%", "conditions": [{"kind": "always"}],
+        "effects": [{"stat": "dazeInc_", "value": 0.06, "unit": "pct"}], "scope": "self" },
+      "set4": {
+        "raw": "装备者为[击破]角色时，发动[强化特殊技]或[连携技]会使全队角色暴击伤害提升15%，装备者的暴击率大于等于50%时暴击伤害额外提升15%，持续15秒，重复触发时刷新持续时间，同名被动效果之间不可叠加。",
+        "conditions": [
+          {"kind": "specialty", "value": "stun"},
+          {"kind": "skillUse", "skills": ["exSpecial", "chain"]}
+        ],
+        "effects": [
+          {"stat": "crit_dmg_", "value": 0.15, "unit": "pct"},
+          {"stat": "crit_dmg_", "value": 0.15, "unit": "pct",
+           "subTrigger": {"kind": "selfPanel", "stat": "crit_", "op": ">=", "value": 0.50}}
+        ],
+        "scope": "team", "duration": 15, "refreshOnRetrigger": true, "nonStackingSameName": true,
+        "requiresFixedPoint": true,
+        "_frzycRef": "cmpEq(specialty,'stun', launchExSpecialOrChain.ifOn(cmpGE(crit_,0.5,0.30,0.15)))"
+      }
+    },
+    {
+      "id": 33300, "key": "DawnsBloom", "name": "拂晓生花",
+      "confidence": "parsed",
+      "set2": { "raw": "[普通攻击]造成的伤害提升15%。", "conditions": [{"kind": "always"}],
+        "effects": [{"stat": "basic_dmg_", "value": 0.15, "unit": "pct"}], "scope": "self" },
+      "set4": {
+        "raw": "[普通攻击]造成的伤害提升20%，装备者为[强攻]角色时，发动[强化特殊技]或[终结技]会使[普通攻击]造成的伤害额外提升20%，持续25秒，重复触发时刷新持续时间。",
+        "conditions": [{"kind": "always"}],
+        "effects": [
+          {"stat": "basic_dmg_", "value": 0.20, "unit": "pct"},
+          {"stat": "basic_dmg_", "value": 0.20, "unit": "pct",
+           "subTrigger": {"kind": "and", "of": [
+             {"kind": "specialty", "value": "attack"},
+             {"kind": "skillUse", "skills": ["exSpecial", "ult"]}
+           ]}}
+        ],
+        "scope": "self", "duration": 25, "refreshOnRetrigger": true
+      }
+    },
+    {
+      "id": 33400, "key": "MoonlightLullaby", "name": "月光骑士颂",
+      "confidence": "parsed",
+      "set2": { "raw": "能量自动回复+20%。", "conditions": [{"kind": "always"}],
+        "effects": [{"stat": "enerRegen", "value": 0.20, "unit": "pct"}], "scope": "self" },
+      "set4": {
+        "raw": "装备者为[支援]角色时，发动[强化特殊技]或[终结技]会使全队角色造成的伤害提升18%，持续25秒，重复触发时刷新持续时间，同名被动效果之间不可叠加。",
+        "conditions": [
+          {"kind": "specialty", "value": "support"},
+          {"kind": "skillUse", "skills": ["exSpecial", "ult"]}
+        ],
+        "effects": [{"stat": "dmg_", "value": 0.18, "unit": "pct"}],
+        "scope": "team", "duration": 25, "refreshOnRetrigger": true, "nonStackingSameName": true
+      }
+    },
+    {
+      "id": 33500, "key": "WhiteWaterBallad", "name": "沧浪行歌",
+      "confidence": "parsed",
+      "set2": { "raw": "物理伤害+10%。", "conditions": [{"kind": "always"}],
+        "effects": [{"stat": "physical_dmg_", "value": 0.10, "unit": "pct"}], "scope": "self" },
+      "set4": {
+        "raw": "装备者处于任意[以太帷幕]中时，自身暴击率提高10%，离开[以太帷幕]后，该增益效果仍然保留，持续15秒；装备者为[强攻]角色时，开启[以太帷幕]或延长[以太帷幕]的持续时间会使自身暴击率提升10%和攻击力提升10%，持续30秒，重复触发时刷新持续时间。",
+        "conditions": [{"kind": "inEtherVeil"}],
+        "effects": [
+          {"stat": "crit_", "value": 0.10, "unit": "pct"},
+          {"stat": "crit_", "value": 0.10, "unit": "pct",
+           "subTrigger": {"kind": "and", "of": [
+             {"kind": "specialty", "value": "attack"},
+             {"kind": "etherVeilEvent", "events": ["open", "extend"]}
+           ]}},
+          {"stat": "atk_", "value": 0.10, "unit": "pct",
+           "subTrigger": {"kind": "and", "of": [
+             {"kind": "specialty", "value": "attack"},
+             {"kind": "etherVeilEvent", "events": ["open", "extend"]}
+           ]}}
+        ],
+        "scope": "self", "duration": 15, "subDuration": 30, "lingerAfterLeave": true
+      }
+    },
+    {
+      "id": 33600, "key": "ShiningAria", "name": "流光咏叹",
+      "confidence": "parsed",
+      "set2": { "raw": "以太伤害+10%。", "conditions": [{"kind": "always"}],
+        "effects": [{"stat": "ether_dmg_", "value": 0.10, "unit": "pct"}], "scope": "self" },
+      "set4": {
+        "raw": "装备者发动[普通攻击]命中敌人时，自身异常精通提升36点，持续8秒，重复触发时刷新持续时间；当场上有敌人进入失衡状态时，装备者造成的伤害提升25%，持续18秒，重复触发时刷新持续时间。",
+        "conditions": [{"kind": "always"}],
+        "effects": [
+          {"stat": "anomProf", "value": 36, "unit": "points",
+           "subTrigger": {"kind": "skillHit", "skills": ["basic"]}},
+          {"stat": "dmg_", "value": 0.25, "unit": "pct",
+           "subTrigger": {"kind": "enemyEnterStun"}}
+        ],
+        "scope": "self", "duration": 8, "subDuration": 18, "refreshOnRetrigger": true
+      }
+    },
+    {
+      "id": 33700, "key": "BunnyInWonderland", "name": "雪兔梦游仙境",
+      "confidence": "parsed",
+      "set2": { "raw": "生命值+10%", "conditions": [{"kind": "always"}],
+        "effects": [{"stat": "hp_", "value": 0.10, "unit": "pct"}], "scope": "self" },
+      "set4": {
+        "raw": "[防护]角色装备时：装备者发动[强化特殊技]或队伍中任意队友发动[招架支援]、[回避支援]时，全队角色造成伤害提升6%，最多叠加3层，持续25秒，层数逐层衰减，获得或者衰减时刷新持续时间，同名被动效果之间不可叠加。",
+        "conditions": [
+          {"kind": "specialty", "value": "defense"},
+          {"kind": "or", "of": [
+            {"kind": "skillUse", "skills": ["exSpecial"]},
+            {"kind": "teamSkillUse", "skills": ["parryAssist", "evadeAssist"]}
+          ]}
+        ],
+        "effects": [{"stat": "dmg_", "value": 0.06, "unit": "pct", "perStack": true}],
+        "scope": "team", "duration": 25, "maxStacks": 3,
+        "decaysPerLayer": true, "nonStackingSameName": true
+      }
+    },
+    {
+      "id": 33800, "key": "NotesFromTheChained", "name": "囚徒手记",
+      "confidence": "parsed",
+      "set2": { "raw": "冰属性伤害+10%。", "conditions": [{"kind": "always"}],
+        "effects": [{"stat": "ice_dmg_", "value": 0.10, "unit": "pct"}], "scope": "self" },
+      "set4": {
+        "raw": "装备者触发[异放]时，装备者异常精通提升48点，持续30秒；重复触发时刷新持续时间；装备者触发[冻结]效果时，装备者造成的所有属性异常伤害、[紊乱]伤害提升16%，持续30秒，重复触发时刷新持续时间。",
+        "conditions": [{"kind": "always"}],
+        "effects": [
+          {"stat": "anomProf", "value": 48, "unit": "points",
+           "subTrigger": {"kind": "selfTriggerAnomaly", "anomaly": "anomalyBreak"}},
+          {"stat": "anom_dmg_", "value": 0.16, "unit": "pct",
+           "subTrigger": {"kind": "selfTriggerAnomaly", "anomaly": "freeze"}},
+          {"stat": "disorder_dmg_", "value": 0.16, "unit": "pct",
+           "subTrigger": {"kind": "selfTriggerAnomaly", "anomaly": "freeze"}}
+        ],
+        "scope": "self", "duration": 30, "refreshOnRetrigger": true
+      }
+    },
+    {
+      "id": 33900, "key": "WutheringSalon", "name": "呼啸沙龙",
+      "confidence": "parsed",
+      "set2": { "raw": "风属性伤害+10%。", "conditions": [{"kind": "always"}],
+        "effects": [{"stat": "wind_dmg_", "value": 0.10, "unit": "pct"}], "scope": "self" },
+      "set4": {
+        "raw": "装备者发动[强化特殊技]时，装备者异常精通提升25点，最多叠加2层，持续40秒，重复触发时刷新持续时间；装备者触发[风化]效果后，装备者造成的伤害提升18%，持续40秒，重复触发时刷新持续时间。",
+        "conditions": [{"kind": "always"}],
+        "effects": [
+          {"stat": "anomProf", "value": 25, "unit": "points", "perStack": true,
+           "subTrigger": {"kind": "skillUse", "skills": ["exSpecial"]}},
+          {"stat": "dmg_", "value": 0.18, "unit": "pct",
+           "subTrigger": {"kind": "selfTriggerAnomaly", "anomaly": "windswept"}}
+        ],
+        "scope": "self", "duration": 40, "maxStacks": 2, "refreshOnRetrigger": true
+      }
+    },
+    {
+      "id": 34000, "key": "TheSkyAblaze", "name": "拂晓行纪",
+      "confidence": "parsed",
+      "set2": { "raw": "以太伤害+10%。", "conditions": [{"kind": "always"}],
+        "effects": [{"stat": "ether_dmg_", "value": 0.10, "unit": "pct"}], "scope": "self" },
+      "set4": {
+        "raw": "装备者为以太属性代理人时，暴击伤害提升30%；装备者发动[强化特殊技]或[终结技]时，装备者的攻击力提升10%，持续30秒，重复触发时刷新持续时间。",
+        "conditions": [{"kind": "always"}],
+        "effects": [
+          {"stat": "crit_dmg_", "value": 0.30, "unit": "pct",
+           "subTrigger": {"kind": "selfElement", "value": "ether"}},
+          {"stat": "atk_", "value": 0.10, "unit": "pct",
+           "subTrigger": {"kind": "skillUse", "skills": ["exSpecial", "ult"]}}
+        ],
+        "scope": "self", "duration": 30, "refreshOnRetrigger": true
+      }
+    },
+    {
+      "id": 34100, "key": "FeatheredFate", "name": "谶羽之誓",
+      "confidence": "parsed",
+      "set2": { "raw": "异常精通+30点。", "conditions": [{"kind": "always"}],
+        "effects": [{"stat": "anomProf", "value": 30, "unit": "points"}], "scope": "self" },
+      "set4": {
+        "raw": "装备者进入战场时，或被切换为当前操作中角色时，获得增益效果：异常精通提升50点，若装备者为流明属性，造成的属性异常伤害提升15%，持续15秒；\n当装备者为非操作中角色时，则始终持有该增益效果。",
+        "conditions": [{"kind": "enterField", "via": ["enterBattle", "switchIn"]}],
+        "effects": [
+          {"stat": "anomProf", "value": 50, "unit": "points"},
+          {"stat": "anom_dmg_", "value": 0.15, "unit": "pct",
+           "subTrigger": {"kind": "selfElement", "value": "lumiflux"}}
+        ],
+        "scope": "self", "duration": 15, "persistWhenOffField": true
+      }
+    },
+    {
+      "id": 34200, "key": "ThornedRose", "name": "荆棘玫瑰",
+      "confidence": "parsed",
+      "set2": { "raw": "防御力+16%。", "conditions": [{"kind": "always"}],
+        "effects": [{"stat": "def_", "value": 0.16, "unit": "pct"}], "scope": "self" },
+      "set4": {
+        "raw": "装备者造成的伤害提升15%，装备者初始防御力大于等于1000/1800点时，暴击率提升8/16%",
+        "conditions": [{"kind": "always"}],
+        "effects": [
+          {"stat": "dmg_", "value": 0.15, "unit": "pct"},
+          {"stat": "crit_", "value": 0.08, "unit": "pct",
+           "subTrigger": {"kind": "selfPanelTier", "stat": "def_", "tiers": [
+             {"gte": 1000, "value": 0.08}, {"gte": 1800, "value": 0.16}
+           ]}}
+        ],
+        "scope": "self", "requiresFixedPoint": true
+      }
+    }
+  ]
+}

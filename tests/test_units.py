@@ -1,0 +1,172 @@
+"""Unit tests that need no dataset."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from zzzforge.damage import (
+    calc_damage, crit_zone, defence_zone, laceration_multiplier, level_factor,
+)
+from zzzforge.discs import DiscContext, evaluate_set
+from zzzforge.panel import Panel
+
+RULES_PATH = Path(__file__).resolve().parents[1] / "src" / "zzzforge" / "data" / "disc-sets.json"
+
+
+@pytest.fixture(scope="module")
+def rules() -> dict[str, dict]:
+    doc = json.loads(RULES_PATH.read_text(encoding="utf-8"))
+    return {s["key"]: s for s in doc["sets"]}
+
+
+# -- defence -----------------------------------------------------------
+
+def test_level_factor_table():
+    assert level_factor(1) == 50
+    assert level_factor(60) == 794
+    assert level_factor(0) == 50, "level is clamped into the table"
+
+
+def test_defence_zone_reference_value():
+    zone, eff, factor = defence_zone(60, 952.8)
+    assert factor == 794
+    assert eff == pytest.approx(952.8)
+    assert zone == pytest.approx(794 / (952.8 + 794))
+    assert zone == pytest.approx(0.454545, abs=1e-6)
+
+
+def test_defence_penetration_ordering():
+    """Resistance shred and PEN ratio multiply; flat PEN subtracts last, clamped at 0."""
+    _, eff, _ = defence_zone(60, 1000, def_ign=0.2, pen_rate=0.1, pen=50)
+    assert eff == pytest.approx(1000 * 0.8 * 0.9 - 50)
+    _, floored, _ = defence_zone(60, 100, pen=10_000)
+    assert floored == 0.0
+
+
+# -- crit --------------------------------------------------------------
+
+def test_crit_mode_average():
+    value, _ = crit_zone(0.5, 1.0, "avg")
+    assert value == pytest.approx(1.5)
+
+
+def test_crit_rate_is_capped_for_regular_damage():
+    value, _ = crit_zone(1.5, 1.0, "avg")
+    assert value == pytest.approx(2.0), "crit above 100% cannot pay twice for regular hits"
+
+
+def test_laceration_has_no_crit_cap():
+    lac = 0.5
+    assert laceration_multiplier(1.0, lac) == pytest.approx(1.5)
+    # 150% crit rate: the 50% overflow feeds the second factor as well
+    assert laceration_multiplier(1.5, lac) == pytest.approx(1.5 * 1.25)
+    assert laceration_multiplier(2.0, lac) == pytest.approx(1.5 * 1.5)
+
+
+# -- set rules ---------------------------------------------------------
+
+EXPECTED_SET2 = {
+    "WoodpeckerElectro": {"crit_": 0.08},
+    "PufferElectro": {"pen_": 0.08},
+    "ShockstarDisco": {"impact": 0.06},
+    "FreedomBlues": {"anomProf": 30},
+    "HormonePunk": {"atk_": 0.1},
+    "SoulRock": {"def_": 0.16},
+    "SwingJazz": {"enerRegen": 0.2},
+    "ChaosJazz": {"anomProf": 30},
+    "ProtoPunk": {"shield_": 0.15},
+    "InfernoMetal": {"fire_dmg_": 0.1},
+    "ChaoticMetal": {"ether_dmg_": 0.1},
+    "ThunderMetal": {"electric_dmg_": 0.1},
+    "PolarMetal": {"ice_dmg_": 0.1},
+    "FangedMetal": {"physical_dmg_": 0.1},
+    "BranchBladeSong": {"crit_dmg_": 0.16},
+    "AstralVoice": {"atk_": 0.1},
+    # the only set whose 2-piece splits into two skill-type buckets
+    "ShadowHarmony": {"followup_dmg_": 0.15, "dash_dmg_": 0.15},
+    "PhaethonsMelody": {"anomMas": 0.08},
+    "YunkuiTales": {"hp_": 0.1},
+    "KingOfTheSummit": {"dazeInc_": 0.06},
+    "DawnsBloom": {"basic_dmg_": 0.15},
+    "MoonlightLullaby": {"enerRegen": 0.2},
+    "WhiteWaterBallad": {"physical_dmg_": 0.1},
+    "ShiningAria": {"ether_dmg_": 0.1},
+    "BunnyInWonderland": {"hp_": 0.1},
+    "NotesFromTheChained": {"ice_dmg_": 0.1},
+    "WutheringSalon": {"wind_dmg_": 0.1},
+    "TheSkyAblaze": {"ether_dmg_": 0.1},
+    "FeatheredFate": {"anomProf": 30},
+    "ThornedRose": {"def_": 0.16},
+}
+
+
+def test_set2_table_is_complete_and_unchanged(rules):
+    assert len(rules) == 30
+    assert set(rules) == set(EXPECTED_SET2)
+    for key, expected in EXPECTED_SET2.items():
+        actual = {e["stat"]: e["value"] for e in rules[key]["set2"]["effects"]}
+        assert actual == pytest.approx(expected), key
+
+
+def test_four_pieces_also_grants_two_piece(rules):
+    panel = Panel()
+    evaluate_set(panel, "WoodpeckerElectro", 4, rules, DiscContext(flags={"skillCrit": True}))
+    assert panel.crit == pytest.approx(0.05 + 0.08)
+    assert panel.atk_pct == pytest.approx(0.09)
+
+
+def test_condition_gates_the_four_piece(rules):
+    panel = Panel()
+    evaluate_set(panel, "WoodpeckerElectro", 4, rules, DiscContext(flags={}))
+    assert panel.crit == pytest.approx(0.05 + 0.08), "2-piece still applies"
+    assert panel.atk_pct == 0.0, "4-piece requires a crit-triggering skill"
+
+
+def test_specialty_gate(rules):
+    """KingOfTheSummit only pays out for stun agents."""
+    allowed = Panel()
+    evaluate_set(allowed, "KingOfTheSummit", 4, rules,
+                 DiscContext(specialty="stun", flags={"skillUse": True}))
+    assert allowed.crit_dmg == pytest.approx(0.5 + 0.15)
+
+    blocked = Panel()
+    evaluate_set(blocked, "KingOfTheSummit", 4, rules,
+                 DiscContext(specialty="attack", flags={"skillUse": True}))
+    assert blocked.crit_dmg == pytest.approx(0.5)
+
+
+def test_panel_threshold_set_reaches_fixed_point(rules):
+    """BranchBladeSong pays +30% crit DMG only at 115+ anomaly mastery."""
+    below = Panel(anom_mas_base=100.0)
+    evaluate_set(below, "BranchBladeSong", 4, rules, DiscContext())
+    assert below.crit_dmg == pytest.approx(0.5 + 0.16), "threshold not met"
+
+    above = Panel(anom_mas_base=120.0)
+    evaluate_set(above, "BranchBladeSong", 4, rules, DiscContext())
+    assert above.crit_dmg == pytest.approx(0.5 + 0.16 + 0.30)
+
+
+def test_stacking_multiplier(rules):
+    one = Panel()
+    evaluate_set(one, "BunnyInWonderland", 4, rules,
+                 DiscContext(specialty="defense", flags={"skillUse": True}, stacks=1))
+    three = Panel()
+    evaluate_set(three, "BunnyInWonderland", 4, rules,
+                 DiscContext(specialty="defense", flags={"skillUse": True}, stacks=3))
+    assert one.dmg_bonus == pytest.approx(0.06)
+    assert three.dmg_bonus == pytest.approx(0.18)
+
+
+# -- damage assembly ---------------------------------------------------
+
+def test_zones_multiply_to_total():
+    panel = Panel(char_base_atk=1000.0, crit=0.5, crit_dmg=1.0, dmg_bonus=0.5)
+    enemy = {"level": 60, "defence": 952.8, "res": 0.0, "stun": 1.5, "stunned": True}
+    total, zones = calc_damage(panel, 1000, enemy)
+    expected = 10000.0 * 1.5 * 1.5 * (794 / (952.8 + 794)) * 1.0 * 1.5
+    assert total == pytest.approx(expected)
+    for zone in zones[1:]:
+        assert zone.value > 0

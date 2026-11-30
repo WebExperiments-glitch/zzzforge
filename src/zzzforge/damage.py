@@ -1,0 +1,133 @@
+"""Damage zones.
+
+The observable damage model has four multiplicative buckets plus flat adders
+that the community splits into eight "zones". All of them are reproduced here
+so a result can be printed term by term, which is the whole point: a number
+without its derivation is not auditable.
+
+    damage = base_damage
+           x damage_bonus        (1 + elemental + skill-type + generic)
+           x crit                (1 + CR * CD, or the requested crit mode)
+           x defence             (level_factor / (eff_def + level_factor))
+           x resistance          (1 - res + res_ign)
+           x stun_vulnerability  (stun multiplier when the target is stunned)
+           x sheer               (1 + sheer_dmg, only for sheer damage)
+
+Defence and resistance follow frzyc/genshin-optimizer `data/common/dmg.ts`
+(MIT), which agrees term-by-term with the community reference document:
+
+    eff_def = max(0, enemy_def * (1 - def_ign - ignore_def) * (1 - pen_rate) - pen)
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from .constants import DEF_LEVEL_FACTOR
+from .panel import Panel
+
+CRIT_MODES = ("avg", "crit", "nonCrit", "doubleCrit")
+
+
+@dataclass(frozen=True)
+class Zone:
+    name: str
+    value: float
+    detail: str
+
+
+def level_factor(level: int) -> int:
+    idx = max(1, min(len(DEF_LEVEL_FACTOR) - 1, level))
+    return DEF_LEVEL_FACTOR[idx]
+
+
+def defence_zone(
+    enemy_level: int,
+    enemy_defence: float,
+    def_ign: float = 0.0,
+    pen_rate: float = 0.0,
+    pen: float = 0.0,
+) -> tuple[float, float, int]:
+    """Return ``(zone_value, effective_defence, level_factor)``."""
+    factor = level_factor(enemy_level)
+    eff = max(enemy_defence * (1 - def_ign) * (1 - pen_rate) - pen, 0.0)
+    return factor / (eff + factor), eff, factor
+
+
+def crit_zone(crit: float, crit_dmg: float, mode: str = "avg") -> tuple[float, str]:
+    cr = min(max(crit, 0.0), 1.0)
+    cd = min(max(crit_dmg, 0.0), 5.0)
+    if mode == "crit":
+        return 1 + cd, f"1 + {cd * 100:.1f}% (forced crit)"
+    if mode == "nonCrit":
+        return 1.0, "1 (no crit)"
+    if mode == "doubleCrit":
+        return 1 + cd, f"1 + {cd * 100:.1f}% (double crit)"
+    return 1 + cr * cd, f"1 + {cr * 100:.1f}% x {cd * 100:.1f}%"
+
+
+def laceration_multiplier(crit: float, laceration: float) -> float:
+    """Expected laceration (锐伤) multiplier — a *dual* factor in crit rate.
+
+    Verified against frzyc `dmg.ts`:
+
+        (1 + min(CR,1) * L) * (1 + max(CR-1,0) * L)
+
+    The second term consumes crit rate above 100%, which is why stacking crit
+    past the cap keeps paying off for laceration damage. No special-casing is
+    needed anywhere else in the engine.
+    """
+    cr = max(crit, 0.0)
+    return (1 + min(cr, 1.0) * laceration) * (1 + max(cr - 1.0, 0.0) * laceration)
+
+
+def calc_damage(
+    panel: Panel,
+    skill_mv: float,
+    enemy: dict,
+    crit_mode: str = "avg",
+    extra_dmg_bonus: float = 0.0,
+    element_key: str | None = None,
+) -> tuple[float, list[Zone]]:
+    """Compute expected damage and the zone breakdown behind it.
+
+    ``skill_mv`` is the skill multiplier in percent (2500 == 2500%).
+    """
+    if crit_mode not in CRIT_MODES:
+        raise ValueError(f"crit_mode must be one of {CRIT_MODES}")
+
+    dmg_bonus = panel.dmg_bonus + extra_dmg_bonus
+    if element_key:
+        dmg_bonus += panel.extra.get(element_key, 0.0)
+
+    base = panel.atk * (skill_mv / 100.0)
+    zones = [Zone("base", base, f"{panel.atk:.1f} x {skill_mv:.0f}%")]
+    zones.append(Zone("damage_bonus", 1 + dmg_bonus, f"1 + {dmg_bonus * 100:.1f}%"))
+
+    cm, crit_detail = crit_zone(panel.crit, panel.crit_dmg, crit_mode)
+    zones.append(Zone("crit", cm, crit_detail))
+
+    dzone, eff_def, factor = defence_zone(
+        enemy["level"], enemy["defence"], panel.def_ign, panel.pen_rate, panel.pen
+    )
+    zones.append(Zone("defence", dzone, f"{factor} / ({eff_def:.2f} + {factor})"))
+
+    res = enemy["res"] - panel.res_ign
+    zones.append(Zone("resistance", 1 - res, f"1 - ({res * 100:.0f}%)"))
+
+    stun_mult = enemy["stun"] if enemy["stunned"] else 1.0
+    zones.append(
+        Zone(
+            "stun_vulnerability",
+            stun_mult,
+            f"{'stunned' if enemy['stunned'] else 'not stunned'} x{stun_mult:.2f}",
+        )
+    )
+
+    if panel.sheer_dmg > 0:
+        zones.append(Zone("sheer", 1 + panel.sheer_dmg, f"1 + {panel.sheer_dmg * 100:.1f}%"))
+
+    multiplier = 1.0
+    for zone in zones[1:]:
+        multiplier *= zone.value
+    return base * multiplier, zones

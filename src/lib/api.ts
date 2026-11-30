@@ -53,9 +53,56 @@ export const api = {
   optimize: (body: { build: BuildIn; target_sets: string[]; locked: Record<string, string>; top_n: number; per_slot: number; inventory: DiscIn[] }) =>
     post<OptimizeResult>('/api/optimize', body),
   gacha: (url: string) => post<GachaResponse>('/api/gacha', { url }),
+  profile: (uid: string, refresh = false) =>
+    req<PlayerProfile>(`/api/profile/${encodeURIComponent(uid)}${refresh ? '?refresh=true' : ''}`),
 }
 
 export type { OptimizeResultItem }
+
+// --- UID profile -------------------------------------------------------------
+export interface ProfileDisc {
+  slot: number
+  uid: number | null
+  set_id: string
+  set_key: string | null
+  set_name: string | null
+  set_icon: string
+  rarity: 'S' | 'A' | 'B'
+  level: number
+  main: { stat: string; value: number } | null
+  subs: { stat: string; value: number; per_roll: number; rolls: number }[]
+  locked: boolean
+  trash: boolean
+}
+export interface ProfileAgent {
+  id: string
+  name: string | null
+  en: string | null
+  rarity: number | null
+  element: string | null
+  element_zh: string | null
+  specialty: string | null
+  specialty_zh: string | null
+  image: string
+  level: number
+  talent: number
+  core: number
+  weapon: { id: string; name: string | null; level: number; refine: number; image: string | null } | null
+  discs: ProfileDisc[]
+  set_counts: Record<string, number>
+  hidden: boolean
+  panel: Record<string, number | Record<string, number>> | null
+}
+export interface PlayerProfile {
+  uid: string
+  region: string | null
+  nickname: string | null
+  level: number | null
+  avatar_id: number | null
+  agents: ProfileAgent[]
+  counts: { agents: number }
+  fetched_at: number
+}
 export const imgUrl = (name?: string | null, width?: number) =>
   name ? `${base}/api/img/${encodeURIComponent(name)}${width ? `?w=${width}` : ''}` : ''
 

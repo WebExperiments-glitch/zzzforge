@@ -1,7 +1,7 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Calculator, Gauge, Home, Library, Settings, Shuffle, Users, MoreHorizontal, X } from 'lucide-react'
+import { Calculator, Gauge, Home, Library, Settings, Shuffle, Users, UserRound, MoreHorizontal, X } from 'lucide-react'
 import { Logo, Hazard } from '@/components/icons'
 import { useApp } from '@/lib/appContext'
 import { cn } from '@/lib/cn'
@@ -11,6 +11,7 @@ const NAV = [
   { to: '/calc', icon: Calculator, zh: '伤害计算' },
   { to: '/optimize', icon: Gauge, zh: '驱动盘优化' },
   { to: '/codex', icon: Library, zh: '图鉴' },
+  { to: '/profile', icon: UserRound, zh: '玩家查询' },
   { to: '/team', icon: Users, zh: '配队' },
   { to: '/gacha', icon: Shuffle, zh: '抽卡记录' },
 ]

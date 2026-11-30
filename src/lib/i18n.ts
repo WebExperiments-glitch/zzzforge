@@ -2,7 +2,7 @@
 const EN: Record<string, string> = {
   // nav
   '首页': 'Home', '伤害计算': 'Calculator', '驱动盘优化': 'Optimizer', '图鉴': 'Codex', '配队': 'Teams',
-  '抽卡记录': 'Gacha Log', '设置': 'Settings',
+  '抽卡记录': 'Gacha Log', '玩家查询': 'Player Lookup', '设置': 'Settings',
   // common
   '代理人': 'Agents', '音擎': 'W-Engines', '驱动盘': 'Drive Discs', '邦布': 'Bangboo', '敌人': 'Enemies',
   '等级': 'Lv.', '等级上限': 'Max Lv.', '检索': 'Search', '全部': 'All', '稀有度': 'Rarity', '属性': 'Element', '阵营': 'Camp',

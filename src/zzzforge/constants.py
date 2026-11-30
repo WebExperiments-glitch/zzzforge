@@ -49,9 +49,14 @@ ELEMENT_ZH: dict[str, str] = {
 
 SPECIALTY_KEY: dict[str, str] = {
     "强攻": "attack", "击破": "stun", "异常": "anomaly",
-    "支援": "support", "防护": "defense", "锋御": "armorer",
+    "支援": "support", "防护": "defense",
+    # Both appear in 3.3: 命破 (Rupture) on 5 agents, 锋御 (Armorer) on 克拉蕾 only.
+    # Missing either one silently strips the agent's specialty, which disables every
+    # specialty-gated set bonus (KingOfTheSummit, MoonlightLullaby, BunnyInWonderland).
+    "命破": "rupture", "锋御": "armorer",
     "Attack": "attack", "Stun": "stun", "Anomaly": "anomaly",
-    "Support": "support", "Defense": "defense", "Armorer": "armorer",
+    "Support": "support", "Defense": "defense",
+    "Rupture": "rupture", "Armorer": "armorer",
 }
 
 SPECIALTY_ZH: dict[str, str] = {

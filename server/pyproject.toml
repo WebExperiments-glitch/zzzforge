@@ -13,6 +13,8 @@ dependencies = [
   "fastapi>=0.110",
   "uvicorn[standard]>=0.27",
   "pydantic>=2.6",
+  "Pillow>=10",
+  "qrcode>=7",
 ]
 
 [project.scripts]

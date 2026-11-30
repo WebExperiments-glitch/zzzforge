@@ -35,6 +35,7 @@ class DiscSpec:
     rarity: str = "S"
     level: int = 15
     main: str | None = None
+    main_value: float | None = None   # exact rolled value from a real profile
     subs: list[dict] = field(default_factory=list)
 
     def normalise(self) -> "DiscSpec":
@@ -222,7 +223,8 @@ def build_panel(ds: Dataset, spec: BuildSpec) -> BuildResult:
     discs = [d.normalise() for d in (spec.discs or [])]
     for disc in discs:
         apply_additions(panel, disc_additions({"rarity": disc.rarity, "level": disc.level,
-                                               "main": disc.main, "subs": disc.subs}))
+                                               "main": disc.main, "main_value": disc.main_value,
+                                               "subs": disc.subs}))
 
     counts = Counter(d.set for d in discs if d.set)
     rules = ds.disc_sets()

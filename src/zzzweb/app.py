@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -20,6 +21,7 @@ from zzzforge.constants import ELEMENT_KEY, ELEMENT_ZH, SPECIALTY_KEY, SPECIALTY
 from zzzforge.dataset import Dataset, DatasetError
 from zzzforge.panel import character_panel
 from .assets import AssetCache, basename, character_image
+from .profile import fetch as profile_fetch, load_disc_store, normalise as profile_normalise
 from .build import (
     GROUP_ZH, build_panel, character_summary, compute, panel_json, resolve_enums,
     skill_table, weapon_summary,
@@ -68,9 +70,11 @@ PROP_TO_STAT = {
 # ------------------------------------------------------------------ context --
 class Context:
     def __init__(self, data_dir: Path, web_dist: Path | None):
+        self.data_dir = Path(data_dir)
         self.dataset = Dataset(data_dir)
         self.enemies = EnemyCatalog(data_dir)
         self.assets = AssetCache(data_dir.parent / "asset-cache")
+        self._disc_store: dict | None = None
         self.web_dist = web_dist if web_dist and Path(web_dist).is_dir() else None
         self.started = time.time()
         self.data_version = self._read_version(data_dir)
@@ -87,6 +91,12 @@ class Context:
             return str(zzz.get("live") or zzz.get("latest") or "unknown")
         except Exception:  # noqa: BLE001
             return "unknown"
+
+    def disc_store(self) -> dict:
+        """Enka's piece-id -> suit-id table, loaded once."""
+        if self._disc_store is None:
+            self._disc_store = load_disc_store(self.data_dir)
+        return self._disc_store
 
     # -- lists -----------------------------------------------------------
     def characters(self) -> list[dict]:
@@ -453,6 +463,28 @@ def create_app(data_dir: str | None = None, web_dist: str | None = None) -> Fast
             raise HTTPException(400, str(exc)) from exc
         except KeyError as exc:
             raise HTTPException(400, f"unknown key: {exc}") from exc
+
+    # ------------------------------------------------------------- profile --
+    @app.get("/api/profile/{uid}")
+    def profile(uid: str, refresh: bool = False) -> dict:
+        """Look a player up by UID via Enka.Network, then resolve everything
+        user-facing against our own dataset."""
+        try:
+            result = profile_fetch(uid, force=refresh)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404:
+                raise HTTPException(404, "玩家不存在，或该玩家未在游戏中开启「展示详细角色信息」") from exc
+            if exc.code == 429:
+                raise HTTPException(429, "Enka 限流，请稍后再试") from exc
+            raise HTTPException(502, f"Enka 返回 {exc.code}") from exc
+        except Exception as exc:  # noqa: BLE001 - network failures are 502s
+            raise HTTPException(502, f"无法获取 UID 数据：{exc}") from exc
+
+        data = profile_normalise(ctx.dataset, result.payload, ctx.disc_store())
+        data["fetched_at"] = int(result.fetched_at)
+        return data
 
     # -------------------------------------------------------------- assets --
     @app.get("/api/img/{name}")

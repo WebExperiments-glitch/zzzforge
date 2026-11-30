@@ -142,20 +142,30 @@ def stat_target(stat: str) -> str:
 
 
 def disc_additions(disc: dict) -> dict[str, float]:
-    """Flat dict of ``target -> value`` contributed by one disc (main + subs)."""
+    """Flat dict of ``target -> value`` contributed by one disc (main + subs).
+
+    When an explicit ``main_value`` or per-sub ``value`` is present it wins: a
+    real profile already carries the exact rolled numbers, and recomputing them
+    from the base tables would quietly hide any divergence between our tables
+    and the game. The table path stays for discs the user builds by hand.
+    """
     out: dict[str, float] = {}
     rarity = disc.get("rarity", "S")
     level = disc.get("level", RARITY[rarity]["max_level"])
     main = disc.get("main")
     if main:
         t = stat_target(main)
-        out[t] = out.get(t, 0.0) + main_stat_value(main, rarity, level)
+        explicit = disc.get("main_value")
+        value = float(explicit) if explicit is not None else main_stat_value(main, rarity, level)
+        out[t] = out.get(t, 0.0) + value
     for sub in disc.get("subs") or []:
         stat = sub.get("stat")
         if not stat:
             continue
         t = stat_target(stat)
-        out[t] = out.get(t, 0.0) + sub_stat_value(stat, rarity, sub.get("rolls", 1))
+        explicit = sub.get("value")
+        value = float(explicit) if explicit is not None else sub_stat_value(stat, rarity, sub.get("rolls", 1))
+        out[t] = out.get(t, 0.0) + value
     return out
 
 

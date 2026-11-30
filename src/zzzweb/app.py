@@ -23,6 +23,7 @@ from zzzforge.panel import character_panel
 from .assets import AssetCache, basename, character_image
 from .profile import fetch as profile_fetch, load_disc_store, normalise as profile_normalise
 from .official import OfficialError, fetch_roles as official_roles, full_profile as official_full
+from .login import LoginError, create as qr_create, query as qr_query
 from .build import (
     GROUP_ZH, build_panel, character_summary, compute, panel_json, resolve_enums,
     skill_table, weapon_summary,
@@ -486,6 +487,26 @@ def create_app(data_dir: str | None = None, web_dist: str | None = None) -> Fast
         data = profile_normalise(ctx.dataset, result.payload, ctx.disc_store())
         data["fetched_at"] = int(result.fetched_at)
         return data
+
+    # --------------------------------------------------------------- login --
+    @app.post("/api/login/qr")
+    def login_qr_create() -> dict:
+        """Generate a 米游社 QR code; the user scans it with the miHoYo app."""
+        try:
+            return qr_create()
+        except LoginError as exc:
+            raise HTTPException(exc.status, str(exc)) from exc
+
+    @app.post("/api/login/qr/status")
+    def login_qr_status(body: dict) -> dict:
+        """Poll until the user confirms. Returns the cookie on ``Confirmed``."""
+        ticket = str(body.get("ticket") or "").strip()
+        if not ticket:
+            raise HTTPException(400, "缺少 ticket")
+        try:
+            return qr_query(ticket)
+        except LoginError as exc:
+            raise HTTPException(exc.status, str(exc)) from exc
 
     # ------------------------------------------------------------ official --
     @app.post("/api/official/roles")

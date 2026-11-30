@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { ShieldAlert, KeyRound, RefreshCw, ChevronDown, Target, Swords, Sparkles, CheckCircle2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { ShieldAlert, KeyRound, RefreshCw, ChevronDown, Target, Swords, Sparkles, CheckCircle2, QrCode, Smartphone } from 'lucide-react'
 import { Asset, ElementIcon, SpecialtyIcon } from '@/components/icons'
 import { Button, Card, CardHeader, Chip, Empty, ProgressBar, SectionTitle, Spinner, Stat } from '@/components/ui'
 import { PageHead } from '@/pages/CalcPage'
@@ -153,18 +153,64 @@ export function OfficialPage() {
   const [busy, setBusy] = useState('')
   const [openId, setOpenId] = useState<string | null>(null)
   const [sort, setSort] = useState<'score' | 'cinema'>('score')
+  const [qr, setQr] = useState<Awaited<ReturnType<typeof api.loginQr>> | null>(null)
+  const [qrStatus, setQrStatus] = useState('Created')
+  const [manual, setManual] = useState(false)
 
-  const getRoles = async () => {
-    if (!cookie.trim()) { setError('请先填入 Cookie'); return }
+  const getRolesWith = async (value: string) => {
+    if (!value.trim()) { setError('请先登录'); return }
     setBusy('roles'); setError(''); setProfile(null)
     try {
-      const r = await api.officialRoles(cookie)
+      const r = await api.officialRoles(value)
       setRoles(r.roles)
       setRole(r.roles[0] ?? null)
       if (!r.roles.length) setError('这个账号下没有绑定绝区零角色')
     } catch (e) { setError(e instanceof Error ? e.message : '获取账号失败') }
     finally { setBusy('') }
   }
+
+  const getRoles = async () => getRolesWith(cookie)
+
+  const startQr = async () => {
+    setBusy('qr'); setError(''); setQrStatus('Created')
+    try {
+      setQr(await api.loginQr())
+    } catch (e) { setError(e instanceof Error ? e.message : '生成二维码失败') }
+    finally { setBusy('') }
+  }
+
+  // Poll every 2s while a QR session is open. Cleanup on unmount or when the
+  // session is replaced, so no timer survives a completed login.
+  useEffect(() => {
+    if (!qr) return
+    let stopped = false
+    const timer = window.setInterval(async () => {
+      if (stopped || !qr) return
+      try {
+        const result = await api.loginQrStatus(qr.ticket)
+        if (stopped) return
+        if (result.status === 'Confirmed' && result.cookie) {
+          stopped = true
+          window.clearInterval(timer)
+          setQr(null)
+          setCookie(result.cookie)
+          void getRolesWith(result.cookie)
+          return
+        }
+        if (result.status === 'Expired' || result.status === 'Cancelled') {
+          stopped = true
+          window.clearInterval(timer)
+          setQr(null)
+          setError(result.status === 'Expired' ? '二维码已过期，请重新生成' : '已取消登录')
+          return
+        }
+        setQrStatus(result.status)
+      } catch (e) {
+        setQrStatus(e instanceof Error ? e.message : '轮询失败')
+      }
+    }, 2000)
+    return () => { stopped = true; window.clearInterval(timer) }
+  }, [qr?.ticket])
 
   const load = async () => {
     if (!role) { setError('请先选择账号'); return }
@@ -193,30 +239,62 @@ export function OfficialPage() {
           <ShieldAlert size={16} className="mt-0.5 shrink-0 text-amber" />
           <div>
             <span className="font-semibold text-amber">Cookie 只在本地使用。</span>
-            它随本次请求发往米游社，不会写入磁盘、不会保存进浏览器，也不会经过第三方中转。
+            扫码登录后 Cookie 只留在当前页面内存里，不写磁盘、不进浏览器存储、不过第三方中转。
             本功能依赖米游社网页接口，米哈游改版可能失效；请自行评估账号风险。
           </div>
         </div>
       </Card>
 
       <Card className="p-4">
-        <div className="flex flex-wrap items-end gap-3">
-          <label className="min-w-[280px] flex-1">
-            <span className="mb-1.5 flex items-center gap-1 text-[11px] font-medium text-ink-300">
-              <KeyRound size={12} /> 米游社 Cookie
-            </span>
-            <input
-              type="password"
-              value={cookie}
-              onChange={(e) => setCookie(e.target.value)}
-              placeholder="登录米游社网页版后，从浏览器复制完整 Cookie"
-              className="w-full rounded-xl border border-white/[0.09] bg-ink-950 px-3 py-2.5 text-sm text-ink-50 outline-none placeholder:text-ink-500 focus:border-amber/50"
-            />
-          </label>
-          <Button variant="primary" onClick={() => void getRoles()} disabled={busy !== ''}>
-            {busy === 'roles' ? <Spinner /> : <KeyRound size={15} />}读取账号
-          </Button>
-        </div>
+        {!qr && !cookie && (
+          <div className="flex flex-wrap items-center gap-4">
+            <Button variant="primary" onClick={() => void startQr()} disabled={busy !== ''}>
+              {busy === 'qr' ? <Spinner /> : <QrCode size={16} />}米游社扫码登录
+            </Button>
+            <span className="text-xs text-ink-400">用米游社 App 扫一扫，确认后自动读取账号，不用按 F12。</span>
+            <button type="button" onClick={() => setManual(true)} className="ml-auto text-[11px] text-ink-400 underline-offset-2 hover:text-amber hover:underline">
+              改用手动输入 Cookie
+            </button>
+          </div>
+        )}
+
+        {qr && (
+          <div className="flex flex-wrap items-start gap-5">
+            <img src={qr.qr} alt="米游社登录二维码" className="h-40 w-40 rounded-xl border border-white/10 bg-white p-1" />
+            <div>
+              <div className="flex items-center gap-2 text-sm font-semibold text-ink-50">
+                <Smartphone size={15} className="text-amber" /> 请用米游社 App 扫码
+              </div>
+              <div className="mt-2 text-xs text-ink-300">状态：{qrStatus === 'Created' ? '等待扫描' : qrStatus === 'Scanned' ? '已扫描，请在手机上确认' : qrStatus}</div>
+              <div className="mt-2 text-[11px] text-ink-500">二维码 {Math.floor(qr.expires_in / 60)} 分钟有效，确认后自动继续。</div>
+              <Button size="sm" variant="ghost" className="mt-3" onClick={() => setQr(null)}>取消</Button>
+            </div>
+          </div>
+        )}
+
+        {(manual || cookie) && !qr && (
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="min-w-[280px] flex-1">
+              <span className="mb-1.5 flex items-center gap-1 text-[11px] font-medium text-ink-300">
+                <KeyRound size={12} /> 米游社 Cookie（手动）
+              </span>
+              <input type="password" value={cookie} onChange={(e) => setCookie(e.target.value)}
+                     placeholder="从浏览器复制完整 Cookie"
+                     className="w-full rounded-xl border border-white/[0.09] bg-ink-950 px-3 py-2.5 text-sm text-ink-50 outline-none placeholder:text-ink-500 focus:border-amber/50" />
+            </label>
+            <Button variant="primary" onClick={() => void getRoles()} disabled={busy !== ''}>
+              {busy === 'roles' ? <Spinner /> : <KeyRound size={15} />}读取账号
+            </Button>
+          </div>
+        )}
+
+        {cookie && !qr && (
+          <div className="mt-3 flex items-center gap-2 text-[11px] text-emerald-300">
+            <CheckCircle2 size={13} /> 已登录，Cookie 仅保存在当前页面
+            <button type="button" onClick={() => { setCookie(''); setRoles([]); setRole(null); setProfile(null); setManual(false) }}
+                    className="ml-2 text-ink-400 underline-offset-2 hover:underline">退出</button>
+          </div>
+        )}
 
         {roles.length > 0 && (
           <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-white/[0.06] pt-4">

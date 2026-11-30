@@ -55,6 +55,9 @@ export const api = {
   gacha: (url: string) => post<GachaResponse>('/api/gacha', { url }),
   profile: (uid: string, refresh = false) =>
     req<PlayerProfile>(`/api/profile/${encodeURIComponent(uid)}${refresh ? '?refresh=true' : ''}`),
+  loginQr: () => post<{ ticket: string; url: string; qr: string; expires_in: number }>('/api/login/qr', {}),
+  loginQrStatus: (ticket: string) =>
+    post<{ status: string; cookie?: string; user_info?: Record<string, unknown> }>('/api/login/qr/status', { ticket }),
   officialRoles: (cookie: string) => post<{ roles: OfficialRole[] }>('/api/official/roles', { cookie }),
   officialProfile: (cookie: string, uid: string, region: string) =>
     post<OfficialProfile>('/api/official/profile', { cookie, uid, region }),

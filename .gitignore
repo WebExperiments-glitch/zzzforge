@@ -21,6 +21,10 @@ htmlcov/
 /data/
 *.json.part
 
+# Web client
+web/node_modules/
+web/dist/
+
 # Editors / OS
 .vscode/
 .idea/

@@ -15,7 +15,7 @@ from zzzweb.official import decode_official_prop, evaluate, normalise_agent
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-ROOT = Path(__file__).resolve().parents[2] / "data" / "nanoka"
+ROOT = Path(__file__).resolve().parents[3] / "data" / "nanoka"
 
 
 def _ds() -> Dataset:

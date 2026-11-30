@@ -16,7 +16,7 @@ from zzzweb.profile import decode_property, load_disc_store, normalise, normalis
 
 
 def _ds() -> Dataset:
-    return Dataset(Path(__file__).resolve().parents[2] / "data" / "nanoka")
+    return Dataset(Path(__file__).resolve().parents[3] / "data" / "nanoka")
 
 
 def test_main_stat_is_value_at_zero_not_at_current_level():

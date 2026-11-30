@@ -1,14 +1,32 @@
 # zzzforge
 
-**绝区零（Zenless Zone Zero）伤害计算与驱动盘优化的可审计引擎。**
+**绝区零（Zenless Zone Zero）可审计数值基础设施 —— 引擎 + HTTP 服务 + Web 客户端。**
 
 给定配置，算出伤害，并把每一乘区摊开给你看。目标不是再做一��"伤害计算器"，而是做一层可以被校验、被脚本调用、被 AI agent 编排的**数值基础设施**。
 
 ```
-MIT License · Python 3.10+ · 零运行时依赖
+MIT License · SemVer 0.3.0-rc.1 · Python 3.10+ · Node 20+
 ```
 
 ---
+
+
+## 仓库结构
+
+这是**一个 monorepo**。三个部分共用一份契约、同一版本号，一起发版：
+
+```
+zzzforge/
++-- src/zzzforge/      引擎：面板、乘区、套装规则、数据层（零运行时依赖）
++-- server/            HTTP 服务：FastAPI，/api/calc、/api/optimize、
+|                      UID 查询、米游社扫码登录、全量角色毕业诊断
++-- web/               React 18 + TS + Tailwind PWA 客户端
++-- tools/             取数与一致性夹具生成
++-- docs/CONTRACT.md   引擎与客户端之间的接口契约
++-- VERSIONING.md      版本规则（SemVer 2.0.0）
+```
+
+依赖方向是单向的：`web -> server -> 引擎`。伤害数学只在 `src/zzzforge` 里有一份实现。
 
 ## 为什么还要再造一个
 
@@ -62,9 +80,22 @@ zzzforge **不分发游戏数据**。先自己取一份（见「数据政策」�
 ```bash
 git clone https://github.com/WebExperiments-glitch/zzzforge.git
 cd zzzforge
-pip install -e .
 
+# 引擎
+pip install -e .
 python tools/fetch_dataset.py --out data/nanoka
+
+# HTTP 服务（可选，Web 客户端需要）
+pip install -e ./server
+
+# Web 客户端（可选）
+cd web && pnpm install && pnpm build && cd ..
+```
+
+只用 CLI 的话，后面两步可以跳过。完整启动：
+
+```bash
+python -m zzzweb --port 8000 --data-dir data/nanoka --web-dist web/dist
 ```
 
 然后：
@@ -163,11 +194,15 @@ zzzforge --data-dir /path/to/your/dump dmg ...
 ## 校验
 
 ```bash
-pip install -e ".[dev]"
-ZZZFORGE_DATA=data/nanoka pytest -q
+pip install -e ".[dev]" -e ./server
+export ZZZFORGE_DATA="$PWD/data/nanoka"
+
+pytest -q                  # 引擎 23 项
+cd server && pytest -q && cd ..   # HTTP 层 20 项
+cd web && pnpm typecheck && cd ..
 ```
 
-测试分三层：
+引擎测试分三层：
 
 - `test_units.py` —— 纯函数，无需数据。锁住防御区口径、穿透顺序、锐伤双因子、30 套 2 件套数值
 - `test_golden.py` —— 需要数据集。检查安比 Lv60 逐项手算值，以及"全部代理人都落在整数 ±0.5 内"这条结构性质

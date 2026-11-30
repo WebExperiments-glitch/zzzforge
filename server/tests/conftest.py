@@ -9,13 +9,29 @@ must still run.
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
 
 # server/tests/ -> server/ -> repo root
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DATASET = REPO_ROOT / "data" / "nanoka"
+
+
+def _dataset_path() -> Path:
+    env = os.environ.get("ZZZFORGE_DATA")
+    if env:
+        return Path(env)
+    # After the monorepo merge the repository is nested one level deeper than
+    # before; the working dataset lives beside it, not inside it.
+    for base in (REPO_ROOT, REPO_ROOT.parent):
+        candidate = base / "data" / "nanoka"
+        if (candidate / "character.json").is_file():
+            return candidate
+    return REPO_ROOT / "data" / "nanoka"
+
+
+DATASET = _dataset_path()
 
 
 def pytest_collection_modifyitems(items):

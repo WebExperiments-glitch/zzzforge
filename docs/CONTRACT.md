@@ -225,7 +225,11 @@ B: 初始 1-2 条，共 3 次强化
 
 ## 8. 已知坑
 
-1. **`static.nanoka.cc/assets/*` 全部 404**（2026-11-30 实测）。前端 HTML 里引用的 `https://static.nanoka.cc/assets/favicon.png` 也取不到，带 Referer 亦然。图片资源需要另找来源，不要按这个路径硬编码。
+1. **图片端点按文件名寻址，不是按实体 ID。** 正确形式是
+   `https://static.nanoka.cc/assets/zzz/<basename>.webp`，`<basename>` 直接取自数据集记录里的 `icon` 字段（角色的 `icon` 就是 `"IconRole01"`，由 `UI/Sprite/.../IconRole01.png` 去掉路径与扩展名得到）。
+   实测：`IconRole01.webp` → 200 / 207 KB，`IconRoleSelect01.webp` → 200 / 22 KB。
+   **按数字 ID 拼（`1011.webp`）会 404** —— 这是最容易踩的一步。
+   另：站点自己 HTML 里引用的 `/assets/favicon.png` 本身是 404，不要照抄。
 2. **穿 4 件自动含 2 件效果**。引擎已处理，前端不要重复叠加。
 3. **6 套套装依赖自身面板阈值**（折枝剑歌、山大王、荆棘玫瑰等）。引擎迭代到不动点，前端不要自己判——只要传 `flags`。
 4. **`flags` 必须显式传**。引擎不会猜「敌人是否处于异常状态」。

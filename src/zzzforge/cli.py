@@ -86,9 +86,12 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--flag", action="append", default=[],
                        help="assert a rule condition (repeatable), e.g. --flag skillCrit")
         p.add_argument("--stacks", type=int, default=1, help="stack count for stacking sets")
+        p.add_argument("--no-core", action="store_true",
+                       help="exclude the core-skill stat bonus (the in-game panel includes it)")
         p.add_argument("--json", action="store_true", help="emit machine-readable JSON")
         if name == "dmg":
-            p.add_argument("--skill", type=float, default=2500, help="skill multiplier in %%")
+            p.add_argument("--skill", type=float, default=100.0,
+                           help="skill multiplier in percent; dataset `damage_percentage / 100`")
             p.add_argument("--enemy", default="boss60", choices=sorted(ENEMY_PRESETS))
             p.add_argument("--crit", default="avg", choices=list(CRIT_MODES))
             p.add_argument("--dmg-bonus", type=float, default=0.0,
@@ -162,7 +165,7 @@ def main(argv: list[str] | None = None) -> int:
     name = char.get("name") or char.get("code_name") or args.char
     specialty_display = SPECIALTY_ZH.get(specialty_en) if specialty_en else None
 
-    panel = character_panel(char, args.level)
+    panel = character_panel(char, args.level, core=not args.no_core)
     if args.wengine:
         try:
             wengine = dataset.weapon(args.wengine)

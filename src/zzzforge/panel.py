@@ -161,8 +161,13 @@ def _promotion_row(char: dict, level: int) -> dict:
     return rows[max(rows, key=int)]
 
 
-def character_panel(char: dict, level: int = 60) -> Panel:
-    """Build the bare panel for one agent at a given level."""
+def character_panel(char: dict, level: int = 60, core: bool = True) -> Panel:
+    """Build the bare panel for one agent at a given level.
+
+    ``core=True`` folds in the core-skill (核心技) stat bonus, which is what the
+    in-game agent screen reports. Pass ``core=False`` to get the unadorned
+    growth numbers (584 rather than 659 for Anby at Lv60).
+    """
     stats = char["stats"]
     row = _promotion_row(char, level)
 
@@ -183,7 +188,80 @@ def character_panel(char: dict, level: int = 60) -> Panel:
     p.crit_dmg = stats.get("crit_damage", 5000) / 10000.0
     p.pen_rate = stats.get("pen_rate", 0) / 10000.0
     p.pen = stats.get("pen_delta", 0) / 10000.0
+
+    if core:
+        for attr, value in core_bonus_additions(char, level).items():
+            setattr(p, attr, getattr(p, attr) + value)
     return p
+
+
+# ---------------------------------------------------------------- core skill --
+# ``extra_level`` holds one entry per core-skill tier. Each tier repeats the
+# *cumulative* value for its level band, so the tier whose ``max_level`` first
+# reaches the requested level is the right one — not a sum over tiers.
+#
+# Unit handling is driven by the record's own ``format`` string:
+#   contains "%"  -> fixed point, divide by 10000   (600 -> 6%)
+#   能量自动回复     -> divide by 100                 (12 -> +0.12 regen)
+#   otherwise     -> already display units          (18 -> +18 Impact)
+_CORE_PCT = {
+    "生命值": "hp_pct",
+    "攻击力": "atk_pct",
+    "防御力": "def_pct",
+    "暴击率": "crit",
+    "暴击伤害": "crit_dmg",
+    "穿透率": "pen_rate",
+    "异常掌控": "anom_mas_pct",
+}
+_CORE_FLAT = {
+    "基础攻击力": "char_base_atk",
+    "冲击力": "impact_flat",
+    "异常掌控": "anom_mas_flat",
+    "异常精通": "anom_prof_flat",
+    "生命值": "hp_flat",
+    "攻击力": "atk_flat",
+    "防御力": "def_flat",
+}
+_CORE_PER_100 = {"基础能量自动回复": "ener_regen_base"}
+
+
+def core_bonus_additions(char: dict, level: int) -> dict[str, float]:
+    """Panel additions granted by the agent's core skill at ``level``."""
+    tiers = char.get("extra_level") or {}
+    if not tiers:
+        return {}
+
+    chosen = None
+    for key in sorted(tiers, key=lambda k: int(k)):
+        tier = tiers[key] or {}
+        if int(tier.get("max_level") or 0) >= int(level):
+            chosen = tier
+            break
+    if not chosen:
+        return {}
+
+    out: dict[str, float] = {}
+    for item in (chosen.get("extra") or {}).values():
+        if not isinstance(item, dict):
+            continue
+        name = str(item.get("name") or "")
+        fmt = item.get("format") or ""
+        raw = float(item.get("value") or 0)
+        if not raw:
+            continue
+
+        if name in _CORE_PER_100:
+            target, value = _CORE_PER_100[name], raw / 100.0
+        elif "%" in fmt:
+            target = _CORE_PCT.get(name)
+            value = raw / 10000.0
+        else:
+            target = _CORE_FLAT.get(name)
+            value = raw
+        if target is None:
+            continue
+        out[target] = out.get(target, 0.0) + value
+    return out
 
 
 # Localised W-engine sub-stat name -> Panel attribute that accumulates it.

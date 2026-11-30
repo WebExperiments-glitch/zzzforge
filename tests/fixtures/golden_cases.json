@@ -17,22 +17,23 @@
         "phase": 1,
         "discs": [],
         "flags": [],
-        "stacks": 1
+        "stacks": 1,
+        "core_bonus": true
       },
       "expect": {
         "element": "electric",
         "specialty": "stun",
         "panel": {
-          "base_atk": 583.957,
+          "base_atk": 658.957,
           "atk_pct": 0.0,
-          "atk": 583.957,
+          "atk": 658.957,
           "hp": 7500.7134,
           "defence": 612.6038,
           "crit": 0.05,
           "crit_dmg": 0.5,
           "pen_rate": 0.0,
           "pen": 0.0,
-          "impact": 118.0,
+          "impact": 136.0,
           "anom_mas": 94.0,
           "anom_prof": 93.0,
           "ener_regen": 1.2,
@@ -50,22 +51,23 @@
         "phase": 1,
         "discs": [],
         "flags": [],
-        "stacks": 1
+        "stacks": 1,
+        "core_bonus": true
       },
       "expect": {
         "element": "electric",
         "specialty": "stun",
         "panel": {
-          "base_atk": 495.727,
+          "base_atk": 545.727,
           "atk_pct": 0.0,
-          "atk": 495.727,
+          "atk": 545.727,
           "hp": 6269.2874,
           "defence": 511.7218,
           "crit": 0.05,
           "crit_dmg": 0.5,
           "pen_rate": 0.0,
           "pen": 0.0,
-          "impact": 118.0,
+          "impact": 136.0,
           "anom_mas": 94.0,
           "anom_prof": 93.0,
           "ener_regen": 1.2,
@@ -83,7 +85,8 @@
         "phase": 1,
         "discs": [],
         "flags": [],
-        "stacks": 1
+        "stacks": 1,
+        "core_bonus": true
       },
       "expect": {
         "element": "electric",
@@ -98,7 +101,7 @@
           "crit_dmg": 0.5,
           "pen_rate": 0.0,
           "pen": 0.0,
-          "impact": 118.0,
+          "impact": 124.0,
           "anom_mas": 94.0,
           "anom_prof": 93.0,
           "ener_regen": 1.2,
@@ -116,15 +119,16 @@
         "phase": 1,
         "discs": [],
         "flags": [],
-        "stacks": 1
+        "stacks": 1,
+        "core_bonus": true
       },
       "expect": {
         "element": "ether",
         "specialty": "support",
         "panel": {
-          "base_atk": 574.1691,
+          "base_atk": 649.1691,
           "atk_pct": 0.0,
-          "atk": 574.1691,
+          "atk": 649.1691,
           "hp": 8145.8433,
           "defence": 622.6159,
           "crit": 0.05,
@@ -134,7 +138,7 @@
           "impact": 88.0,
           "anom_mas": 90.0,
           "anom_prof": 93.0,
-          "ener_regen": 1.2,
+          "ener_regen": 1.56,
           "dmg_bonus": 0.0
         }
       }
@@ -149,16 +153,17 @@
         "phase": 1,
         "discs": [],
         "flags": [],
-        "stacks": 1
+        "stacks": 1,
+        "core_bonus": true
       },
       "expect": {
         "element": "ice",
         "specialty": "defense",
         "panel": {
-          "base_atk": 690.6593,
+          "base_atk": 765.6593,
           "atk_pct": 0.0,
-          "atk": 690.6593,
-          "hp": 9117.4144,
+          "atk": 765.6593,
+          "hp": 10758.548992,
           "defence": 701.8928,
           "crit": 0.05,
           "crit_dmg": 0.5,
@@ -182,18 +187,19 @@
         "phase": 1,
         "discs": [],
         "flags": [],
-        "stacks": 1
+        "stacks": 1,
+        "core_bonus": true
       },
       "expect": {
         "element": "physical",
         "specialty": "attack",
         "panel": {
-          "base_atk": 863.2102,
+          "base_atk": 938.2102,
           "atk_pct": 0.0,
-          "atk": 863.2102,
+          "atk": 938.2102,
           "hp": 7673.7042,
           "defence": 606.5977,
-          "crit": 0.05,
+          "crit": 0.194,
           "crit_dmg": 0.5,
           "pen_rate": 0.0,
           "pen": 0.0,
@@ -215,22 +221,23 @@
         "phase": 1,
         "discs": [],
         "flags": [],
-        "stacks": 1
+        "stacks": 1,
+        "core_bonus": true
       },
       "expect": {
         "element": "electric",
         "specialty": "stun",
         "panel": {
-          "base_atk": 1327.457,
+          "base_atk": 1402.457,
           "atk_pct": 0.0,
-          "atk": 1327.457,
+          "atk": 1402.457,
           "hp": 7500.7134,
           "defence": 612.6038,
           "crit": 0.29,
           "crit_dmg": 0.5,
           "pen_rate": 0.0,
           "pen": 0.0,
-          "impact": 118.0,
+          "impact": 136.0,
           "anom_mas": 94.0,
           "anom_prof": 93.0,
           "ener_regen": 1.2,
@@ -248,22 +255,23 @@
         "phase": 5,
         "discs": [],
         "flags": [],
-        "stacks": 1
+        "stacks": 1,
+        "core_bonus": true
       },
       "expect": {
         "element": "electric",
         "specialty": "stun",
         "panel": {
-          "base_atk": 1327.457,
+          "base_atk": 1402.457,
           "atk_pct": 0.0,
-          "atk": 1327.457,
+          "atk": 1402.457,
           "hp": 7500.7134,
           "defence": 612.6038,
           "crit": 0.29,
           "crit_dmg": 0.5,
           "pen_rate": 0.0,
           "pen": 0.0,
-          "impact": 118.0,
+          "impact": 136.0,
           "anom_mas": 94.0,
           "anom_prof": 93.0,
           "ener_regen": 1.2,
@@ -286,22 +294,23 @@
           }
         ],
         "flags": [],
-        "stacks": 1
+        "stacks": 1,
+        "core_bonus": true
       },
       "expect": {
         "element": "electric",
         "specialty": "stun",
         "panel": {
-          "base_atk": 583.957,
+          "base_atk": 658.957,
           "atk_pct": 0.0,
-          "atk": 583.957,
+          "atk": 658.957,
           "hp": 7500.7134,
           "defence": 612.6038,
           "crit": 0.05,
           "crit_dmg": 0.5,
           "pen_rate": 0.0,
           "pen": 0.0,
-          "impact": 118.0,
+          "impact": 136.0,
           "anom_mas": 94.0,
           "anom_prof": 93.0,
           "ener_regen": 1.2,
@@ -324,22 +333,23 @@
           }
         ],
         "flags": [],
-        "stacks": 1
+        "stacks": 1,
+        "core_bonus": true
       },
       "expect": {
         "element": "electric",
         "specialty": "stun",
         "panel": {
-          "base_atk": 583.957,
+          "base_atk": 658.957,
           "atk_pct": 0.0,
-          "atk": 583.957,
+          "atk": 658.957,
           "hp": 7500.7134,
           "defence": 612.6038,
           "crit": 0.05,
           "crit_dmg": 0.5,
           "pen_rate": 0.0,
           "pen": 0.0,
-          "impact": 118.0,
+          "impact": 136.0,
           "anom_mas": 94.0,
           "anom_prof": 93.0,
           "ener_regen": 1.2,
@@ -364,22 +374,23 @@
         "flags": [
           "enemyState"
         ],
-        "stacks": 1
+        "stacks": 1,
+        "core_bonus": true
       },
       "expect": {
         "element": "electric",
         "specialty": "stun",
         "panel": {
-          "base_atk": 583.957,
+          "base_atk": 658.957,
           "atk_pct": 0.28,
-          "atk": 747.46496,
+          "atk": 843.46496,
           "hp": 7500.7134,
           "defence": 612.6038,
           "crit": 0.05,
           "crit_dmg": 0.5,
           "pen_rate": 0.0,
           "pen": 0.0,
-          "impact": 118.0,
+          "impact": 136.0,
           "anom_mas": 94.0,
           "anom_prof": 93.0,
           "ener_regen": 1.2,
@@ -402,22 +413,23 @@
           }
         ],
         "flags": [],
-        "stacks": 1
+        "stacks": 1,
+        "core_bonus": true
       },
       "expect": {
         "element": "electric",
         "specialty": "stun",
         "panel": {
-          "base_atk": 583.957,
+          "base_atk": 658.957,
           "atk_pct": 0.0,
-          "atk": 583.957,
+          "atk": 658.957,
           "hp": 7500.7134,
           "defence": 612.6038,
           "crit": 0.13,
           "crit_dmg": 0.5,
           "pen_rate": 0.0,
           "pen": 0.0,
-          "impact": 118.0,
+          "impact": 136.0,
           "anom_mas": 94.0,
           "anom_prof": 93.0,
           "ener_regen": 1.2,
@@ -442,22 +454,23 @@
         "flags": [
           "skillCrit"
         ],
-        "stacks": 1
+        "stacks": 1,
+        "core_bonus": true
       },
       "expect": {
         "element": "electric",
         "specialty": "stun",
         "panel": {
-          "base_atk": 583.957,
+          "base_atk": 658.957,
           "atk_pct": 0.09,
-          "atk": 636.51313,
+          "atk": 718.26313,
           "hp": 7500.7134,
           "defence": 612.6038,
           "crit": 0.13,
           "crit_dmg": 0.5,
           "pen_rate": 0.0,
           "pen": 0.0,
-          "impact": 118.0,
+          "impact": 136.0,
           "anom_mas": 94.0,
           "anom_prof": 93.0,
           "ener_regen": 1.2,
@@ -482,22 +495,23 @@
         "flags": [
           "skillUse"
         ],
-        "stacks": 1
+        "stacks": 1,
+        "core_bonus": true
       },
       "expect": {
         "element": "electric",
         "specialty": "stun",
         "panel": {
-          "base_atk": 583.957,
+          "base_atk": 658.957,
           "atk_pct": 0.0,
-          "atk": 583.957,
+          "atk": 658.957,
           "hp": 7500.7134,
           "defence": 612.6038,
           "crit": 0.05,
           "crit_dmg": 0.65,
           "pen_rate": 0.0,
           "pen": 0.0,
-          "impact": 118.0,
+          "impact": 136.0,
           "anom_mas": 94.0,
           "anom_prof": 93.0,
           "ener_regen": 1.2,
@@ -522,15 +536,16 @@
         "flags": [
           "skillUse"
         ],
-        "stacks": 1
+        "stacks": 1,
+        "core_bonus": true
       },
       "expect": {
         "element": "ether",
         "specialty": "support",
         "panel": {
-          "base_atk": 574.1691,
+          "base_atk": 649.1691,
           "atk_pct": 0.0,
-          "atk": 574.1691,
+          "atk": 649.1691,
           "hp": 8145.8433,
           "defence": 622.6159,
           "crit": 0.05,
@@ -540,7 +555,7 @@
           "impact": 88.0,
           "anom_mas": 90.0,
           "anom_prof": 93.0,
-          "ener_regen": 1.2,
+          "ener_regen": 1.56,
           "dmg_bonus": 0.0
         }
       }
@@ -562,16 +577,17 @@
         "flags": [
           "skillUse"
         ],
-        "stacks": 3
+        "stacks": 3,
+        "core_bonus": true
       },
       "expect": {
         "element": "ice",
         "specialty": "defense",
         "panel": {
-          "base_atk": 690.6593,
+          "base_atk": 765.6593,
           "atk_pct": 0.0,
-          "atk": 690.6593,
-          "hp": 10029.15584,
+          "atk": 765.6593,
+          "hp": 11670.290432,
           "defence": 701.8928,
           "crit": 0.05,
           "crit_dmg": 0.5,
@@ -600,22 +616,23 @@
           }
         ],
         "flags": [],
-        "stacks": 1
+        "stacks": 1,
+        "core_bonus": true
       },
       "expect": {
         "element": "electric",
         "specialty": "stun",
         "panel": {
-          "base_atk": 583.957,
+          "base_atk": 658.957,
           "atk_pct": 0.0,
-          "atk": 583.957,
+          "atk": 658.957,
           "hp": 7500.7134,
           "defence": 612.6038,
           "crit": 0.05,
           "crit_dmg": 0.66,
           "pen_rate": 0.0,
           "pen": 0.0,
-          "impact": 118.0,
+          "impact": 136.0,
           "anom_mas": 94.0,
           "anom_prof": 93.0,
           "ener_regen": 1.2,
@@ -634,6 +651,7 @@
         "discs": [],
         "flags": [],
         "stacks": 1,
+        "core_bonus": true,
         "skill_mv": 2500,
         "enemy": "boss60",
         "enemy_stats": {
@@ -651,16 +669,16 @@
         "element": "electric",
         "specialty": "stun",
         "panel": {
-          "base_atk": 583.957,
+          "base_atk": 658.957,
           "atk_pct": 0.0,
-          "atk": 583.957,
+          "atk": 658.957,
           "hp": 7500.7134,
           "defence": 612.6038,
           "crit": 0.05,
           "crit_dmg": 0.5,
           "pen_rate": 0.0,
           "pen": 0.0,
-          "impact": 118.0,
+          "impact": 136.0,
           "anom_mas": 94.0,
           "anom_prof": 93.0,
           "ener_regen": 1.2,
@@ -669,7 +687,7 @@
         "zones": [
           {
             "name": "base",
-            "value": 14598.925
+            "value": 16473.925
           },
           {
             "name": "damage_bonus",
@@ -692,7 +710,7 @@
             "value": 1.5
           }
         ],
-        "damage": 10202.657812
+        "damage": 11513.027131
       }
     },
     {
@@ -706,6 +724,7 @@
         "discs": [],
         "flags": [],
         "stacks": 1,
+        "core_bonus": true,
         "skill_mv": 2500,
         "enemy": "boss60",
         "enemy_stats": {
@@ -723,16 +742,16 @@
         "element": "electric",
         "specialty": "stun",
         "panel": {
-          "base_atk": 583.957,
+          "base_atk": 658.957,
           "atk_pct": 0.0,
-          "atk": 583.957,
+          "atk": 658.957,
           "hp": 7500.7134,
           "defence": 612.6038,
           "crit": 0.05,
           "crit_dmg": 0.5,
           "pen_rate": 0.0,
           "pen": 0.0,
-          "impact": 118.0,
+          "impact": 136.0,
           "anom_mas": 94.0,
           "anom_prof": 93.0,
           "ener_regen": 1.2,
@@ -741,7 +760,7 @@
         "zones": [
           {
             "name": "base",
-            "value": 14598.925
+            "value": 16473.925
           },
           {
             "name": "damage_bonus",
@@ -764,7 +783,7 @@
             "value": 1.5
           }
         ],
-        "damage": 14930.71875
+        "damage": 16848.332386
       }
     },
     {
@@ -778,6 +797,7 @@
         "discs": [],
         "flags": [],
         "stacks": 1,
+        "core_bonus": true,
         "skill_mv": 2500,
         "enemy": "boss60",
         "enemy_stats": {
@@ -795,16 +815,16 @@
         "element": "electric",
         "specialty": "stun",
         "panel": {
-          "base_atk": 583.957,
+          "base_atk": 658.957,
           "atk_pct": 0.0,
-          "atk": 583.957,
+          "atk": 658.957,
           "hp": 7500.7134,
           "defence": 612.6038,
           "crit": 0.05,
           "crit_dmg": 0.5,
           "pen_rate": 0.0,
           "pen": 0.0,
-          "impact": 118.0,
+          "impact": 136.0,
           "anom_mas": 94.0,
           "anom_prof": 93.0,
           "ener_regen": 1.2,
@@ -813,7 +833,7 @@
         "zones": [
           {
             "name": "base",
-            "value": 14598.925
+            "value": 16473.925
           },
           {
             "name": "damage_bonus",
@@ -836,7 +856,7 @@
             "value": 1.5
           }
         ],
-        "damage": 9953.8125
+        "damage": 11232.221591
       }
     },
     {
@@ -850,6 +870,7 @@
         "discs": [],
         "flags": [],
         "stacks": 1,
+        "core_bonus": true,
         "skill_mv": 2500,
         "enemy": "boss60",
         "enemy_stats": {
@@ -867,16 +888,16 @@
         "element": "electric",
         "specialty": "stun",
         "panel": {
-          "base_atk": 583.957,
+          "base_atk": 658.957,
           "atk_pct": 0.0,
-          "atk": 583.957,
+          "atk": 658.957,
           "hp": 7500.7134,
           "defence": 612.6038,
           "crit": 0.05,
           "crit_dmg": 0.5,
           "pen_rate": 0.0,
           "pen": 0.0,
-          "impact": 118.0,
+          "impact": 136.0,
           "anom_mas": 94.0,
           "anom_prof": 93.0,
           "ener_regen": 1.2,
@@ -885,7 +906,7 @@
         "zones": [
           {
             "name": "base",
-            "value": 14598.925
+            "value": 16473.925
           },
           {
             "name": "damage_bonus",
@@ -908,7 +929,7 @@
             "value": 1.5
           }
         ],
-        "damage": 14930.71875
+        "damage": 16848.332386
       }
     },
     {
@@ -922,6 +943,7 @@
         "discs": [],
         "flags": [],
         "stacks": 1,
+        "core_bonus": true,
         "skill_mv": 2500,
         "enemy": "boss60raw",
         "enemy_stats": {
@@ -939,16 +961,16 @@
         "element": "electric",
         "specialty": "stun",
         "panel": {
-          "base_atk": 583.957,
+          "base_atk": 658.957,
           "atk_pct": 0.0,
-          "atk": 583.957,
+          "atk": 658.957,
           "hp": 7500.7134,
           "defence": 612.6038,
           "crit": 0.05,
           "crit_dmg": 0.5,
           "pen_rate": 0.0,
           "pen": 0.0,
-          "impact": 118.0,
+          "impact": 136.0,
           "anom_mas": 94.0,
           "anom_prof": 93.0,
           "ener_regen": 1.2,
@@ -957,7 +979,7 @@
         "zones": [
           {
             "name": "base",
-            "value": 14598.925
+            "value": 16473.925
           },
           {
             "name": "damage_bonus",
@@ -980,7 +1002,7 @@
             "value": 1.0
           }
         ],
-        "damage": 6801.771875
+        "damage": 7675.35142
       }
     },
     {
@@ -994,6 +1016,7 @@
         "discs": [],
         "flags": [],
         "stacks": 1,
+        "core_bonus": true,
         "skill_mv": 2500,
         "enemy": "mob60",
         "enemy_stats": {
@@ -1011,16 +1034,16 @@
         "element": "electric",
         "specialty": "stun",
         "panel": {
-          "base_atk": 583.957,
+          "base_atk": 658.957,
           "atk_pct": 0.0,
-          "atk": 583.957,
+          "atk": 658.957,
           "hp": 7500.7134,
           "defence": 612.6038,
           "crit": 0.05,
           "crit_dmg": 0.5,
           "pen_rate": 0.0,
           "pen": 0.0,
-          "impact": 118.0,
+          "impact": 136.0,
           "anom_mas": 94.0,
           "anom_prof": 93.0,
           "ener_regen": 1.2,
@@ -1029,7 +1052,7 @@
         "zones": [
           {
             "name": "base",
-            "value": 14598.925
+            "value": 16473.925
           },
           {
             "name": "damage_bonus",
@@ -1052,7 +1075,7 @@
             "value": 1.5
           }
         ],
-        "damage": 12784.793879
+        "damage": 14426.797555
       }
     },
     {
@@ -1066,6 +1089,7 @@
         "discs": [],
         "flags": [],
         "stacks": 1,
+        "core_bonus": true,
         "skill_mv": 2500,
         "enemy": "boss60weak",
         "enemy_stats": {
@@ -1083,16 +1107,16 @@
         "element": "electric",
         "specialty": "stun",
         "panel": {
-          "base_atk": 583.957,
+          "base_atk": 658.957,
           "atk_pct": 0.0,
-          "atk": 583.957,
+          "atk": 658.957,
           "hp": 7500.7134,
           "defence": 612.6038,
           "crit": 0.05,
           "crit_dmg": 0.5,
           "pen_rate": 0.0,
           "pen": 0.0,
-          "impact": 118.0,
+          "impact": 136.0,
           "anom_mas": 94.0,
           "anom_prof": 93.0,
           "ener_regen": 1.2,
@@ -1101,7 +1125,7 @@
         "zones": [
           {
             "name": "base",
-            "value": 14598.925
+            "value": 16473.925
           },
           {
             "name": "damage_bonus",
@@ -1124,7 +1148,7 @@
             "value": 1.5
           }
         ],
-        "damage": 12243.189375
+        "damage": 13815.632557
       }
     },
     {
@@ -1149,6 +1173,7 @@
           "enemyState"
         ],
         "stacks": 1,
+        "core_bonus": true,
         "skill_mv": 2500,
         "enemy": "boss60weak",
         "enemy_stats": {
@@ -1166,16 +1191,16 @@
         "element": "electric",
         "specialty": "stun",
         "panel": {
-          "base_atk": 1327.457,
+          "base_atk": 1402.457,
           "atk_pct": 0.28,
-          "atk": 1699.14496,
+          "atk": 1795.14496,
           "hp": 7500.7134,
           "defence": 612.6038,
           "crit": 0.37,
           "crit_dmg": 0.5,
           "pen_rate": 0.0,
           "pen": 0.0,
-          "impact": 118.0,
+          "impact": 136.0,
           "anom_mas": 94.0,
           "anom_prof": 93.0,
           "ener_regen": 1.2,
@@ -1184,7 +1209,7 @@
         "zones": [
           {
             "name": "base",
-            "value": 42478.624
+            "value": 44878.624
           },
           {
             "name": "damage_bonus",
@@ -1207,7 +1232,7 @@
             "value": 1.5
           }
         ],
-        "damage": 45303.452496
+        "damage": 47863.052496
       }
     },
     {
@@ -1221,6 +1246,7 @@
         "discs": [],
         "flags": [],
         "stacks": 1,
+        "core_bonus": true,
         "skill_mv": 2500,
         "enemy": "boss60",
         "enemy_stats": {
@@ -1238,16 +1264,16 @@
         "element": "electric",
         "specialty": "stun",
         "panel": {
-          "base_atk": 583.957,
+          "base_atk": 658.957,
           "atk_pct": 0.0,
-          "atk": 583.957,
+          "atk": 658.957,
           "hp": 7500.7134,
           "defence": 612.6038,
           "crit": 0.05,
           "crit_dmg": 0.5,
           "pen_rate": 0.0,
           "pen": 0.0,
-          "impact": 118.0,
+          "impact": 136.0,
           "anom_mas": 94.0,
           "anom_prof": 93.0,
           "ener_regen": 1.2,
@@ -1256,7 +1282,7 @@
         "zones": [
           {
             "name": "base",
-            "value": 14598.925
+            "value": 16473.925
           },
           {
             "name": "damage_bonus",
@@ -1279,7 +1305,7 @@
             "value": 1.5
           }
         ],
-        "damage": 13263.455156
+        "damage": 14966.93527
       }
     },
     {
@@ -1293,6 +1319,7 @@
         "discs": [],
         "flags": [],
         "stacks": 1,
+        "core_bonus": true,
         "skill_mv": 87.5,
         "enemy": "boss60",
         "enemy_stats": {
@@ -1310,16 +1337,16 @@
         "element": "electric",
         "specialty": "stun",
         "panel": {
-          "base_atk": 583.957,
+          "base_atk": 658.957,
           "atk_pct": 0.0,
-          "atk": 583.957,
+          "atk": 658.957,
           "hp": 7500.7134,
           "defence": 612.6038,
           "crit": 0.05,
           "crit_dmg": 0.5,
           "pen_rate": 0.0,
           "pen": 0.0,
-          "impact": 118.0,
+          "impact": 136.0,
           "anom_mas": 94.0,
           "anom_prof": 93.0,
           "ener_regen": 1.2,
@@ -1328,7 +1355,7 @@
         "zones": [
           {
             "name": "base",
-            "value": 510.962375
+            "value": 576.587375
           },
           {
             "name": "damage_bonus",
@@ -1351,7 +1378,7 @@
             "value": 1.5
           }
         ],
-        "damage": 357.093023
+        "damage": 402.95595
       }
     }
   ]

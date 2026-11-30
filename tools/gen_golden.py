@@ -89,7 +89,7 @@ def _round(value: float, digits: int = 10) -> float:
 
 def _build(dataset: Dataset, spec: dict) -> dict:
     char = dataset.character(spec["char"])
-    panel = character_panel(char, spec.get("level", 60))
+    panel = character_panel(char, spec.get("level", 60), core=spec.get("core", True))
 
     if spec.get("wengine"):
         apply_wengine(
@@ -121,6 +121,7 @@ def _build(dataset: Dataset, spec: dict) -> dict:
             "discs": [{"key": k, "count": c} for k, c in spec.get("discs", [])],
             "flags": spec.get("flags", []),
             "stacks": spec.get("stacks", 1),
+            "core_bonus": spec.get("core", True),
         },
         "expect": {
             "element": element,

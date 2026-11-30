@@ -24,7 +24,7 @@ def dataset() -> Dataset:
 
 def test_anby_level_60_panel(dataset):
     """Hand-computed reference: 95 + 5.423*59 + 169 = 583.957."""
-    panel = character_panel(dataset.character("Anby"), 60)
+    panel = character_panel(dataset.character("Anby"), 60, core=False)
     assert panel.char_base_atk == pytest.approx(583.957, abs=1e-6)
     assert panel.hp_base == pytest.approx(7500.7134, abs=1e-6)
     assert panel.def_base == pytest.approx(612.6038, abs=1e-6)
@@ -34,6 +34,32 @@ def test_anby_level_60_panel(dataset):
     assert panel.anom_mas_base == 94
     assert panel.anom_prof_base == 93
     assert panel.ener_regen_base == pytest.approx(1.20)
+
+
+def test_core_skill_is_folded_into_the_default_panel(dataset):
+    """The in-game panel includes the core skill: Anby reads 659, not 584."""
+    plain = character_panel(dataset.character("Anby"), 60, core=False)
+    full = character_panel(dataset.character("Anby"), 60, core=True)
+    assert full.char_base_atk - plain.char_base_atk == pytest.approx(75.0)
+    assert full.impact - plain.impact == pytest.approx(18.0)
+    assert round(full.char_base_atk) == 659
+
+
+@pytest.mark.parametrize(
+    "agent, expected",
+    [
+        # Each of these once exercised a different unit convention and each was
+        # wrong before the format string drove the conversion.
+        ("妮可", {"ener_regen_base": 0.36}),       # 基础能量自动回复, ÷100
+        ("照", {"hp_pct": 0.18}),                  # 生命值 with a "%" format, ÷10000
+    ],
+)
+def test_core_skill_unit_conventions(dataset, agent, expected):
+    from zzzforge.panel import core_bonus_additions
+
+    bonus = core_bonus_additions(dataset.character(agent), 60)
+    for key, value in expected.items():
+        assert bonus.get(key) == pytest.approx(value), f"{agent}.{key}"
 
 
 def test_every_agent_lands_on_an_integer(dataset):
@@ -47,7 +73,7 @@ def test_every_agent_lands_on_an_integer(dataset):
         char = dataset.detail("character", entity_id)
         if not char.get("stats"):
             continue
-        panel = character_panel(char, 60)
+        panel = character_panel(char, 60, core=False)
         for label, value in (
             ("ATK", panel.char_base_atk),
             ("HP", panel.hp_base),

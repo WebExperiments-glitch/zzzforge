@@ -55,6 +55,9 @@ export const api = {
   gacha: (url: string) => post<GachaResponse>('/api/gacha', { url }),
   profile: (uid: string, refresh = false) =>
     req<PlayerProfile>(`/api/profile/${encodeURIComponent(uid)}${refresh ? '?refresh=true' : ''}`),
+  officialRoles: (cookie: string) => post<{ roles: OfficialRole[] }>('/api/official/roles', { cookie }),
+  officialProfile: (cookie: string, uid: string, region: string) =>
+    post<OfficialProfile>('/api/official/profile', { cookie, uid, region }),
 }
 
 export type { OptimizeResultItem }
@@ -92,6 +95,30 @@ export interface ProfileAgent {
   set_counts: Record<string, number>
   hidden: boolean
   panel: Record<string, number | Record<string, number>> | null
+}
+export interface OfficialRole {
+  uid: string; region: string | null; nickname: string | null; level: number | null
+}
+export interface Graduation {
+  score: number
+  grade: string
+  parts: Record<string, { score: number; max: number; detail: string }>
+  gaps: string[]
+  investment: { cinema: number; signature: boolean; notation: string; weapon_refine: number }
+  baseline: string
+}
+export interface OfficialAgent extends ProfileAgent {
+  promotion: number
+  cinema: number
+  core_level: number
+  signature_weapon_id: string
+  signature_weapon_name: string | null
+  graduation: Graduation
+}
+export interface OfficialProfile {
+  uid: string; region: string | null; owned: number
+  agents: OfficialAgent[]
+  counts: { owned: number; detailed: number }
 }
 export interface PlayerProfile {
   uid: string

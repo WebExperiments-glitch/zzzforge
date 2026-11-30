@@ -1,7 +1,7 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Calculator, Gauge, Home, Library, Settings, Shuffle, Users, UserRound, MoreHorizontal, X } from 'lucide-react'
+import { Calculator, Gauge, Home, Library, Settings, Shuffle, Users, UserRound, Swords, MoreHorizontal, X } from 'lucide-react'
 import { Logo, Hazard } from '@/components/icons'
 import { useApp } from '@/lib/appContext'
 import { cn } from '@/lib/cn'
@@ -12,12 +12,13 @@ const NAV = [
   { to: '/optimize', icon: Gauge, zh: '驱动盘优化' },
   { to: '/codex', icon: Library, zh: '图鉴' },
   { to: '/profile', icon: UserRound, zh: '玩家查询' },
+  { to: '/official', icon: Swords, zh: '账号体检' },
   { to: '/team', icon: Users, zh: '配队' },
   { to: '/gacha', icon: Shuffle, zh: '抽卡记录' },
 ]
 const GROUPS: { label: string; items: typeof NAV }[] = [
   { label: '工坊', items: NAV.slice(1, 3) },
-  { label: '资料', items: NAV.slice(3, 5) },
+  { label: '资料', items: NAV.slice(3, 6) },
 ]
 const MOBILE_TABS = [NAV[0], NAV[1], NAV[2], NAV[3]]
 

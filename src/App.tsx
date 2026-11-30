@@ -11,6 +11,7 @@ import { TeamPage } from '@/pages/TeamPage'
 import { GachaPage } from '@/pages/GachaPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { ProfilePage } from '@/pages/ProfilePage'
+import { OfficialPage } from '@/pages/OfficialPage'
 
 function Fallback() {
   return <div className="grid min-h-[50vh] place-items-center text-ink-300"><Spinner /></div>
@@ -32,6 +33,7 @@ export default function App() {
             <Route path="/codex/bangboo/:id" element={<BangbooDetailPage />} />
             <Route path="/codex/enemy/:id" element={<EnemyDetailPage />} />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/official" element={<OfficialPage />} />
             <Route path="/team" element={<TeamPage />} />
             <Route path="/gacha" element={<GachaPage />} />
             <Route path="/settings" element={<SettingsPage />} />

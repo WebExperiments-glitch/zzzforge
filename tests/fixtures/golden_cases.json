@@ -1,0 +1,1358 @@
+{
+  "_schema": {
+    "version": 1,
+    "purpose": "cross-implementation conformance fixtures for zzzforge",
+    "tolerance": "1e-6 relative on every numeric field",
+    "regenerate": "python tools/gen_golden.py",
+    "note": "values are derived game numbers; no stat tables are redistributed"
+  },
+  "cases": [
+    {
+      "id": "panel-anby-60",
+      "input": {
+        "char": "安比",
+        "level": 60,
+        "wengine": null,
+        "wengine_level": 60,
+        "phase": 1,
+        "discs": [],
+        "flags": [],
+        "stacks": 1
+      },
+      "expect": {
+        "element": "electric",
+        "specialty": "stun",
+        "panel": {
+          "base_atk": 583.957,
+          "atk_pct": 0.0,
+          "atk": 583.957,
+          "hp": 7500.7134,
+          "defence": 612.6038,
+          "crit": 0.05,
+          "crit_dmg": 0.5,
+          "pen_rate": 0.0,
+          "pen": 0.0,
+          "impact": 118.0,
+          "anom_mas": 94.0,
+          "anom_prof": 93.0,
+          "ener_regen": 1.2,
+          "dmg_bonus": 0.0
+        }
+      }
+    },
+    {
+      "id": "panel-anby-50",
+      "input": {
+        "char": "安比",
+        "level": 50,
+        "wengine": null,
+        "wengine_level": 60,
+        "phase": 1,
+        "discs": [],
+        "flags": [],
+        "stacks": 1
+      },
+      "expect": {
+        "element": "electric",
+        "specialty": "stun",
+        "panel": {
+          "base_atk": 495.727,
+          "atk_pct": 0.0,
+          "atk": 495.727,
+          "hp": 6269.2874,
+          "defence": 511.7218,
+          "crit": 0.05,
+          "crit_dmg": 0.5,
+          "pen_rate": 0.0,
+          "pen": 0.0,
+          "impact": 118.0,
+          "anom_mas": 94.0,
+          "anom_prof": 93.0,
+          "ener_regen": 1.2,
+          "dmg_bonus": 0.0
+        }
+      }
+    },
+    {
+      "id": "panel-anby-1",
+      "input": {
+        "char": "安比",
+        "level": 1,
+        "wengine": null,
+        "wengine_level": 60,
+        "phase": 1,
+        "discs": [],
+        "flags": [],
+        "stacks": 1
+      },
+      "expect": {
+        "element": "electric",
+        "specialty": "stun",
+        "panel": {
+          "base_atk": 95.0,
+          "atk_pct": 0.0,
+          "atk": 95.0,
+          "hp": 603.0,
+          "defence": 49.0,
+          "crit": 0.05,
+          "crit_dmg": 0.5,
+          "pen_rate": 0.0,
+          "pen": 0.0,
+          "impact": 118.0,
+          "anom_mas": 94.0,
+          "anom_prof": 93.0,
+          "ener_regen": 1.2,
+          "dmg_bonus": 0.0
+        }
+      }
+    },
+    {
+      "id": "panel-nicole-60",
+      "input": {
+        "char": "妮可",
+        "level": 60,
+        "wengine": null,
+        "wengine_level": 60,
+        "phase": 1,
+        "discs": [],
+        "flags": [],
+        "stacks": 1
+      },
+      "expect": {
+        "element": "ether",
+        "specialty": "support",
+        "panel": {
+          "base_atk": 574.1691,
+          "atk_pct": 0.0,
+          "atk": 574.1691,
+          "hp": 8145.8433,
+          "defence": 622.6159,
+          "crit": 0.05,
+          "crit_dmg": 0.5,
+          "pen_rate": 0.0,
+          "pen": 0.0,
+          "impact": 88.0,
+          "anom_mas": 90.0,
+          "anom_prof": 93.0,
+          "ener_regen": 1.2,
+          "dmg_bonus": 0.0
+        }
+      }
+    },
+    {
+      "id": "panel-zhao-60",
+      "input": {
+        "char": "照",
+        "level": 60,
+        "wengine": null,
+        "wengine_level": 60,
+        "phase": 1,
+        "discs": [],
+        "flags": [],
+        "stacks": 1
+      },
+      "expect": {
+        "element": "ice",
+        "specialty": "defense",
+        "panel": {
+          "base_atk": 690.6593,
+          "atk_pct": 0.0,
+          "atk": 690.6593,
+          "hp": 9117.4144,
+          "defence": 701.8928,
+          "crit": 0.05,
+          "crit_dmg": 0.5,
+          "pen_rate": 0.0,
+          "pen": 0.0,
+          "impact": 93.0,
+          "anom_mas": 93.0,
+          "anom_prof": 96.0,
+          "ener_regen": 1.2,
+          "dmg_bonus": 0.0
+        }
+      }
+    },
+    {
+      "id": "panel-yeshunguang-60",
+      "input": {
+        "char": "叶瞬光",
+        "level": 60,
+        "wengine": null,
+        "wengine_level": 60,
+        "phase": 1,
+        "discs": [],
+        "flags": [],
+        "stacks": 1
+      },
+      "expect": {
+        "element": "physical",
+        "specialty": "attack",
+        "panel": {
+          "base_atk": 863.2102,
+          "atk_pct": 0.0,
+          "atk": 863.2102,
+          "hp": 7673.7042,
+          "defence": 606.5977,
+          "crit": 0.05,
+          "crit_dmg": 0.5,
+          "pen_rate": 0.0,
+          "pen": 0.0,
+          "impact": 83.0,
+          "anom_mas": 94.0,
+          "anom_prof": 93.0,
+          "ener_regen": 1.2,
+          "dmg_bonus": 0.0
+        }
+      }
+    },
+    {
+      "id": "panel-anby-wengine-r1",
+      "input": {
+        "char": "安比",
+        "level": 60,
+        "wengine": "霰落星殿",
+        "wengine_level": 60,
+        "phase": 1,
+        "discs": [],
+        "flags": [],
+        "stacks": 1
+      },
+      "expect": {
+        "element": "electric",
+        "specialty": "stun",
+        "panel": {
+          "base_atk": 1327.457,
+          "atk_pct": 0.0,
+          "atk": 1327.457,
+          "hp": 7500.7134,
+          "defence": 612.6038,
+          "crit": 0.29,
+          "crit_dmg": 0.5,
+          "pen_rate": 0.0,
+          "pen": 0.0,
+          "impact": 118.0,
+          "anom_mas": 94.0,
+          "anom_prof": 93.0,
+          "ener_regen": 1.2,
+          "dmg_bonus": 0.0
+        }
+      }
+    },
+    {
+      "id": "panel-anby-wengine-r5",
+      "input": {
+        "char": "安比",
+        "level": 60,
+        "wengine": "霰落星殿",
+        "wengine_level": 60,
+        "phase": 5,
+        "discs": [],
+        "flags": [],
+        "stacks": 1
+      },
+      "expect": {
+        "element": "electric",
+        "specialty": "stun",
+        "panel": {
+          "base_atk": 1327.457,
+          "atk_pct": 0.0,
+          "atk": 1327.457,
+          "hp": 7500.7134,
+          "defence": 612.6038,
+          "crit": 0.29,
+          "crit_dmg": 0.5,
+          "pen_rate": 0.0,
+          "pen": 0.0,
+          "impact": 118.0,
+          "anom_mas": 94.0,
+          "anom_prof": 93.0,
+          "ener_regen": 1.2,
+          "dmg_bonus": 0.0
+        }
+      }
+    },
+    {
+      "id": "set-thunder-2pc",
+      "input": {
+        "char": "安比",
+        "level": 60,
+        "wengine": null,
+        "wengine_level": 60,
+        "phase": 1,
+        "discs": [
+          {
+            "key": "ThunderMetal",
+            "count": 2
+          }
+        ],
+        "flags": [],
+        "stacks": 1
+      },
+      "expect": {
+        "element": "electric",
+        "specialty": "stun",
+        "panel": {
+          "base_atk": 583.957,
+          "atk_pct": 0.0,
+          "atk": 583.957,
+          "hp": 7500.7134,
+          "defence": 612.6038,
+          "crit": 0.05,
+          "crit_dmg": 0.5,
+          "pen_rate": 0.0,
+          "pen": 0.0,
+          "impact": 118.0,
+          "anom_mas": 94.0,
+          "anom_prof": 93.0,
+          "ener_regen": 1.2,
+          "dmg_bonus": 0.0
+        }
+      }
+    },
+    {
+      "id": "set-thunder-4pc-gated-off",
+      "input": {
+        "char": "安比",
+        "level": 60,
+        "wengine": null,
+        "wengine_level": 60,
+        "phase": 1,
+        "discs": [
+          {
+            "key": "ThunderMetal",
+            "count": 4
+          }
+        ],
+        "flags": [],
+        "stacks": 1
+      },
+      "expect": {
+        "element": "electric",
+        "specialty": "stun",
+        "panel": {
+          "base_atk": 583.957,
+          "atk_pct": 0.0,
+          "atk": 583.957,
+          "hp": 7500.7134,
+          "defence": 612.6038,
+          "crit": 0.05,
+          "crit_dmg": 0.5,
+          "pen_rate": 0.0,
+          "pen": 0.0,
+          "impact": 118.0,
+          "anom_mas": 94.0,
+          "anom_prof": 93.0,
+          "ener_regen": 1.2,
+          "dmg_bonus": 0.0
+        }
+      }
+    },
+    {
+      "id": "set-thunder-4pc-gated-on",
+      "input": {
+        "char": "安比",
+        "level": 60,
+        "wengine": null,
+        "wengine_level": 60,
+        "phase": 1,
+        "discs": [
+          {
+            "key": "ThunderMetal",
+            "count": 4
+          }
+        ],
+        "flags": [
+          "enemyState"
+        ],
+        "stacks": 1
+      },
+      "expect": {
+        "element": "electric",
+        "specialty": "stun",
+        "panel": {
+          "base_atk": 583.957,
+          "atk_pct": 0.28,
+          "atk": 747.46496,
+          "hp": 7500.7134,
+          "defence": 612.6038,
+          "crit": 0.05,
+          "crit_dmg": 0.5,
+          "pen_rate": 0.0,
+          "pen": 0.0,
+          "impact": 118.0,
+          "anom_mas": 94.0,
+          "anom_prof": 93.0,
+          "ener_regen": 1.2,
+          "dmg_bonus": 0.0
+        }
+      }
+    },
+    {
+      "id": "set-woodpecker-4pc-gated-off",
+      "input": {
+        "char": "安比",
+        "level": 60,
+        "wengine": null,
+        "wengine_level": 60,
+        "phase": 1,
+        "discs": [
+          {
+            "key": "WoodpeckerElectro",
+            "count": 4
+          }
+        ],
+        "flags": [],
+        "stacks": 1
+      },
+      "expect": {
+        "element": "electric",
+        "specialty": "stun",
+        "panel": {
+          "base_atk": 583.957,
+          "atk_pct": 0.0,
+          "atk": 583.957,
+          "hp": 7500.7134,
+          "defence": 612.6038,
+          "crit": 0.13,
+          "crit_dmg": 0.5,
+          "pen_rate": 0.0,
+          "pen": 0.0,
+          "impact": 118.0,
+          "anom_mas": 94.0,
+          "anom_prof": 93.0,
+          "ener_regen": 1.2,
+          "dmg_bonus": 0.0
+        }
+      }
+    },
+    {
+      "id": "set-woodpecker-4pc-gated-on",
+      "input": {
+        "char": "安比",
+        "level": 60,
+        "wengine": null,
+        "wengine_level": 60,
+        "phase": 1,
+        "discs": [
+          {
+            "key": "WoodpeckerElectro",
+            "count": 4
+          }
+        ],
+        "flags": [
+          "skillCrit"
+        ],
+        "stacks": 1
+      },
+      "expect": {
+        "element": "electric",
+        "specialty": "stun",
+        "panel": {
+          "base_atk": 583.957,
+          "atk_pct": 0.09,
+          "atk": 636.51313,
+          "hp": 7500.7134,
+          "defence": 612.6038,
+          "crit": 0.13,
+          "crit_dmg": 0.5,
+          "pen_rate": 0.0,
+          "pen": 0.0,
+          "impact": 118.0,
+          "anom_mas": 94.0,
+          "anom_prof": 93.0,
+          "ener_regen": 1.2,
+          "dmg_bonus": 0.0
+        }
+      }
+    },
+    {
+      "id": "set-king-summit-stun",
+      "input": {
+        "char": "安比",
+        "level": 60,
+        "wengine": null,
+        "wengine_level": 60,
+        "phase": 1,
+        "discs": [
+          {
+            "key": "KingOfTheSummit",
+            "count": 4
+          }
+        ],
+        "flags": [
+          "skillUse"
+        ],
+        "stacks": 1
+      },
+      "expect": {
+        "element": "electric",
+        "specialty": "stun",
+        "panel": {
+          "base_atk": 583.957,
+          "atk_pct": 0.0,
+          "atk": 583.957,
+          "hp": 7500.7134,
+          "defence": 612.6038,
+          "crit": 0.05,
+          "crit_dmg": 0.65,
+          "pen_rate": 0.0,
+          "pen": 0.0,
+          "impact": 118.0,
+          "anom_mas": 94.0,
+          "anom_prof": 93.0,
+          "ener_regen": 1.2,
+          "dmg_bonus": 0.0
+        }
+      }
+    },
+    {
+      "id": "set-king-summit-wrong-specialty",
+      "input": {
+        "char": "妮可",
+        "level": 60,
+        "wengine": null,
+        "wengine_level": 60,
+        "phase": 1,
+        "discs": [
+          {
+            "key": "KingOfTheSummit",
+            "count": 4
+          }
+        ],
+        "flags": [
+          "skillUse"
+        ],
+        "stacks": 1
+      },
+      "expect": {
+        "element": "ether",
+        "specialty": "support",
+        "panel": {
+          "base_atk": 574.1691,
+          "atk_pct": 0.0,
+          "atk": 574.1691,
+          "hp": 8145.8433,
+          "defence": 622.6159,
+          "crit": 0.05,
+          "crit_dmg": 0.5,
+          "pen_rate": 0.0,
+          "pen": 0.0,
+          "impact": 88.0,
+          "anom_mas": 90.0,
+          "anom_prof": 93.0,
+          "ener_regen": 1.2,
+          "dmg_bonus": 0.0
+        }
+      }
+    },
+    {
+      "id": "set-bunny-3-stacks",
+      "input": {
+        "char": "照",
+        "level": 60,
+        "wengine": null,
+        "wengine_level": 60,
+        "phase": 1,
+        "discs": [
+          {
+            "key": "BunnyInWonderland",
+            "count": 4
+          }
+        ],
+        "flags": [
+          "skillUse"
+        ],
+        "stacks": 3
+      },
+      "expect": {
+        "element": "ice",
+        "specialty": "defense",
+        "panel": {
+          "base_atk": 690.6593,
+          "atk_pct": 0.0,
+          "atk": 690.6593,
+          "hp": 10029.15584,
+          "defence": 701.8928,
+          "crit": 0.05,
+          "crit_dmg": 0.5,
+          "pen_rate": 0.0,
+          "pen": 0.0,
+          "impact": 93.0,
+          "anom_mas": 93.0,
+          "anom_prof": 96.0,
+          "ener_regen": 1.2,
+          "dmg_bonus": 0.18
+        }
+      }
+    },
+    {
+      "id": "set-branchblade-threshold",
+      "input": {
+        "char": "安比",
+        "level": 60,
+        "wengine": null,
+        "wengine_level": 60,
+        "phase": 1,
+        "discs": [
+          {
+            "key": "BranchBladeSong",
+            "count": 4
+          }
+        ],
+        "flags": [],
+        "stacks": 1
+      },
+      "expect": {
+        "element": "electric",
+        "specialty": "stun",
+        "panel": {
+          "base_atk": 583.957,
+          "atk_pct": 0.0,
+          "atk": 583.957,
+          "hp": 7500.7134,
+          "defence": 612.6038,
+          "crit": 0.05,
+          "crit_dmg": 0.66,
+          "pen_rate": 0.0,
+          "pen": 0.0,
+          "impact": 118.0,
+          "anom_mas": 94.0,
+          "anom_prof": 93.0,
+          "ener_regen": 1.2,
+          "dmg_bonus": 0.0
+        }
+      }
+    },
+    {
+      "id": "dmg-bare-avg",
+      "input": {
+        "char": "安比",
+        "level": 60,
+        "wengine": null,
+        "wengine_level": 60,
+        "phase": 1,
+        "discs": [],
+        "flags": [],
+        "stacks": 1,
+        "skill_mv": 2500,
+        "enemy": "boss60",
+        "enemy_stats": {
+          "level": 60,
+          "defence": 952.8,
+          "res": 0.0,
+          "stun": 1.5,
+          "stunned": true,
+          "note": "Lv60 boss, no weakness, stunned"
+        },
+        "crit_mode": "avg",
+        "extra_dmg_bonus_pct": 0.0
+      },
+      "expect": {
+        "element": "electric",
+        "specialty": "stun",
+        "panel": {
+          "base_atk": 583.957,
+          "atk_pct": 0.0,
+          "atk": 583.957,
+          "hp": 7500.7134,
+          "defence": 612.6038,
+          "crit": 0.05,
+          "crit_dmg": 0.5,
+          "pen_rate": 0.0,
+          "pen": 0.0,
+          "impact": 118.0,
+          "anom_mas": 94.0,
+          "anom_prof": 93.0,
+          "ener_regen": 1.2,
+          "dmg_bonus": 0.0
+        },
+        "zones": [
+          {
+            "name": "base",
+            "value": 14598.925
+          },
+          {
+            "name": "damage_bonus",
+            "value": 1.0
+          },
+          {
+            "name": "crit",
+            "value": 1.025
+          },
+          {
+            "name": "defence",
+            "value": 0.4545454545
+          },
+          {
+            "name": "resistance",
+            "value": 1.0
+          },
+          {
+            "name": "stun_vulnerability",
+            "value": 1.5
+          }
+        ],
+        "damage": 10202.657812
+      }
+    },
+    {
+      "id": "dmg-bare-crit",
+      "input": {
+        "char": "安比",
+        "level": 60,
+        "wengine": null,
+        "wengine_level": 60,
+        "phase": 1,
+        "discs": [],
+        "flags": [],
+        "stacks": 1,
+        "skill_mv": 2500,
+        "enemy": "boss60",
+        "enemy_stats": {
+          "level": 60,
+          "defence": 952.8,
+          "res": 0.0,
+          "stun": 1.5,
+          "stunned": true,
+          "note": "Lv60 boss, no weakness, stunned"
+        },
+        "crit_mode": "crit",
+        "extra_dmg_bonus_pct": 0.0
+      },
+      "expect": {
+        "element": "electric",
+        "specialty": "stun",
+        "panel": {
+          "base_atk": 583.957,
+          "atk_pct": 0.0,
+          "atk": 583.957,
+          "hp": 7500.7134,
+          "defence": 612.6038,
+          "crit": 0.05,
+          "crit_dmg": 0.5,
+          "pen_rate": 0.0,
+          "pen": 0.0,
+          "impact": 118.0,
+          "anom_mas": 94.0,
+          "anom_prof": 93.0,
+          "ener_regen": 1.2,
+          "dmg_bonus": 0.0
+        },
+        "zones": [
+          {
+            "name": "base",
+            "value": 14598.925
+          },
+          {
+            "name": "damage_bonus",
+            "value": 1.0
+          },
+          {
+            "name": "crit",
+            "value": 1.5
+          },
+          {
+            "name": "defence",
+            "value": 0.4545454545
+          },
+          {
+            "name": "resistance",
+            "value": 1.0
+          },
+          {
+            "name": "stun_vulnerability",
+            "value": 1.5
+          }
+        ],
+        "damage": 14930.71875
+      }
+    },
+    {
+      "id": "dmg-bare-noncrit",
+      "input": {
+        "char": "安比",
+        "level": 60,
+        "wengine": null,
+        "wengine_level": 60,
+        "phase": 1,
+        "discs": [],
+        "flags": [],
+        "stacks": 1,
+        "skill_mv": 2500,
+        "enemy": "boss60",
+        "enemy_stats": {
+          "level": 60,
+          "defence": 952.8,
+          "res": 0.0,
+          "stun": 1.5,
+          "stunned": true,
+          "note": "Lv60 boss, no weakness, stunned"
+        },
+        "crit_mode": "nonCrit",
+        "extra_dmg_bonus_pct": 0.0
+      },
+      "expect": {
+        "element": "electric",
+        "specialty": "stun",
+        "panel": {
+          "base_atk": 583.957,
+          "atk_pct": 0.0,
+          "atk": 583.957,
+          "hp": 7500.7134,
+          "defence": 612.6038,
+          "crit": 0.05,
+          "crit_dmg": 0.5,
+          "pen_rate": 0.0,
+          "pen": 0.0,
+          "impact": 118.0,
+          "anom_mas": 94.0,
+          "anom_prof": 93.0,
+          "ener_regen": 1.2,
+          "dmg_bonus": 0.0
+        },
+        "zones": [
+          {
+            "name": "base",
+            "value": 14598.925
+          },
+          {
+            "name": "damage_bonus",
+            "value": 1.0
+          },
+          {
+            "name": "crit",
+            "value": 1.0
+          },
+          {
+            "name": "defence",
+            "value": 0.4545454545
+          },
+          {
+            "name": "resistance",
+            "value": 1.0
+          },
+          {
+            "name": "stun_vulnerability",
+            "value": 1.5
+          }
+        ],
+        "damage": 9953.8125
+      }
+    },
+    {
+      "id": "dmg-bare-doublecrit",
+      "input": {
+        "char": "安比",
+        "level": 60,
+        "wengine": null,
+        "wengine_level": 60,
+        "phase": 1,
+        "discs": [],
+        "flags": [],
+        "stacks": 1,
+        "skill_mv": 2500,
+        "enemy": "boss60",
+        "enemy_stats": {
+          "level": 60,
+          "defence": 952.8,
+          "res": 0.0,
+          "stun": 1.5,
+          "stunned": true,
+          "note": "Lv60 boss, no weakness, stunned"
+        },
+        "crit_mode": "doubleCrit",
+        "extra_dmg_bonus_pct": 0.0
+      },
+      "expect": {
+        "element": "electric",
+        "specialty": "stun",
+        "panel": {
+          "base_atk": 583.957,
+          "atk_pct": 0.0,
+          "atk": 583.957,
+          "hp": 7500.7134,
+          "defence": 612.6038,
+          "crit": 0.05,
+          "crit_dmg": 0.5,
+          "pen_rate": 0.0,
+          "pen": 0.0,
+          "impact": 118.0,
+          "anom_mas": 94.0,
+          "anom_prof": 93.0,
+          "ener_regen": 1.2,
+          "dmg_bonus": 0.0
+        },
+        "zones": [
+          {
+            "name": "base",
+            "value": 14598.925
+          },
+          {
+            "name": "damage_bonus",
+            "value": 1.0
+          },
+          {
+            "name": "crit",
+            "value": 1.5
+          },
+          {
+            "name": "defence",
+            "value": 0.4545454545
+          },
+          {
+            "name": "resistance",
+            "value": 1.0
+          },
+          {
+            "name": "stun_vulnerability",
+            "value": 1.5
+          }
+        ],
+        "damage": 14930.71875
+      }
+    },
+    {
+      "id": "dmg-not-stunned",
+      "input": {
+        "char": "安比",
+        "level": 60,
+        "wengine": null,
+        "wengine_level": 60,
+        "phase": 1,
+        "discs": [],
+        "flags": [],
+        "stacks": 1,
+        "skill_mv": 2500,
+        "enemy": "boss60raw",
+        "enemy_stats": {
+          "level": 60,
+          "defence": 952.8,
+          "res": 0.0,
+          "stun": 1.0,
+          "stunned": false,
+          "note": "Lv60 boss, no weakness, not stunned"
+        },
+        "crit_mode": "avg",
+        "extra_dmg_bonus_pct": 0.0
+      },
+      "expect": {
+        "element": "electric",
+        "specialty": "stun",
+        "panel": {
+          "base_atk": 583.957,
+          "atk_pct": 0.0,
+          "atk": 583.957,
+          "hp": 7500.7134,
+          "defence": 612.6038,
+          "crit": 0.05,
+          "crit_dmg": 0.5,
+          "pen_rate": 0.0,
+          "pen": 0.0,
+          "impact": 118.0,
+          "anom_mas": 94.0,
+          "anom_prof": 93.0,
+          "ener_regen": 1.2,
+          "dmg_bonus": 0.0
+        },
+        "zones": [
+          {
+            "name": "base",
+            "value": 14598.925
+          },
+          {
+            "name": "damage_bonus",
+            "value": 1.0
+          },
+          {
+            "name": "crit",
+            "value": 1.025
+          },
+          {
+            "name": "defence",
+            "value": 0.4545454545
+          },
+          {
+            "name": "resistance",
+            "value": 1.0
+          },
+          {
+            "name": "stun_vulnerability",
+            "value": 1.0
+          }
+        ],
+        "damage": 6801.771875
+      }
+    },
+    {
+      "id": "dmg-mob",
+      "input": {
+        "char": "安比",
+        "level": 60,
+        "wengine": null,
+        "wengine_level": 60,
+        "phase": 1,
+        "discs": [],
+        "flags": [],
+        "stacks": 1,
+        "skill_mv": 2500,
+        "enemy": "mob60",
+        "enemy_stats": {
+          "level": 60,
+          "defence": 600.0,
+          "res": 0.0,
+          "stun": 1.5,
+          "stunned": true,
+          "note": "Lv60 mob, stunned"
+        },
+        "crit_mode": "avg",
+        "extra_dmg_bonus_pct": 0.0
+      },
+      "expect": {
+        "element": "electric",
+        "specialty": "stun",
+        "panel": {
+          "base_atk": 583.957,
+          "atk_pct": 0.0,
+          "atk": 583.957,
+          "hp": 7500.7134,
+          "defence": 612.6038,
+          "crit": 0.05,
+          "crit_dmg": 0.5,
+          "pen_rate": 0.0,
+          "pen": 0.0,
+          "impact": 118.0,
+          "anom_mas": 94.0,
+          "anom_prof": 93.0,
+          "ener_regen": 1.2,
+          "dmg_bonus": 0.0
+        },
+        "zones": [
+          {
+            "name": "base",
+            "value": 14598.925
+          },
+          {
+            "name": "damage_bonus",
+            "value": 1.0
+          },
+          {
+            "name": "crit",
+            "value": 1.025
+          },
+          {
+            "name": "defence",
+            "value": 0.5695839311
+          },
+          {
+            "name": "resistance",
+            "value": 1.0
+          },
+          {
+            "name": "stun_vulnerability",
+            "value": 1.5
+          }
+        ],
+        "damage": 12784.793879
+      }
+    },
+    {
+      "id": "dmg-weakness",
+      "input": {
+        "char": "安比",
+        "level": 60,
+        "wengine": null,
+        "wengine_level": 60,
+        "phase": 1,
+        "discs": [],
+        "flags": [],
+        "stacks": 1,
+        "skill_mv": 2500,
+        "enemy": "boss60weak",
+        "enemy_stats": {
+          "level": 60,
+          "defence": 952.8,
+          "res": -0.2,
+          "stun": 1.5,
+          "stunned": true,
+          "note": "Lv60 boss, -20% weakness, stunned"
+        },
+        "crit_mode": "avg",
+        "extra_dmg_bonus_pct": 0.0
+      },
+      "expect": {
+        "element": "electric",
+        "specialty": "stun",
+        "panel": {
+          "base_atk": 583.957,
+          "atk_pct": 0.0,
+          "atk": 583.957,
+          "hp": 7500.7134,
+          "defence": 612.6038,
+          "crit": 0.05,
+          "crit_dmg": 0.5,
+          "pen_rate": 0.0,
+          "pen": 0.0,
+          "impact": 118.0,
+          "anom_mas": 94.0,
+          "anom_prof": 93.0,
+          "ener_regen": 1.2,
+          "dmg_bonus": 0.0
+        },
+        "zones": [
+          {
+            "name": "base",
+            "value": 14598.925
+          },
+          {
+            "name": "damage_bonus",
+            "value": 1.0
+          },
+          {
+            "name": "crit",
+            "value": 1.025
+          },
+          {
+            "name": "defence",
+            "value": 0.4545454545
+          },
+          {
+            "name": "resistance",
+            "value": 1.2
+          },
+          {
+            "name": "stun_vulnerability",
+            "value": 1.5
+          }
+        ],
+        "damage": 12243.189375
+      }
+    },
+    {
+      "id": "dmg-full-build",
+      "input": {
+        "char": "安比",
+        "level": 60,
+        "wengine": "霰落星殿",
+        "wengine_level": 60,
+        "phase": 1,
+        "discs": [
+          {
+            "key": "ThunderMetal",
+            "count": 4
+          },
+          {
+            "key": "WoodpeckerElectro",
+            "count": 2
+          }
+        ],
+        "flags": [
+          "enemyState"
+        ],
+        "stacks": 1,
+        "skill_mv": 2500,
+        "enemy": "boss60weak",
+        "enemy_stats": {
+          "level": 60,
+          "defence": 952.8,
+          "res": -0.2,
+          "stun": 1.5,
+          "stunned": true,
+          "note": "Lv60 boss, -20% weakness, stunned"
+        },
+        "crit_mode": "avg",
+        "extra_dmg_bonus_pct": 0.0
+      },
+      "expect": {
+        "element": "electric",
+        "specialty": "stun",
+        "panel": {
+          "base_atk": 1327.457,
+          "atk_pct": 0.28,
+          "atk": 1699.14496,
+          "hp": 7500.7134,
+          "defence": 612.6038,
+          "crit": 0.37,
+          "crit_dmg": 0.5,
+          "pen_rate": 0.0,
+          "pen": 0.0,
+          "impact": 118.0,
+          "anom_mas": 94.0,
+          "anom_prof": 93.0,
+          "ener_regen": 1.2,
+          "dmg_bonus": 0.0
+        },
+        "zones": [
+          {
+            "name": "base",
+            "value": 42478.624
+          },
+          {
+            "name": "damage_bonus",
+            "value": 1.1
+          },
+          {
+            "name": "crit",
+            "value": 1.185
+          },
+          {
+            "name": "defence",
+            "value": 0.4545454545
+          },
+          {
+            "name": "resistance",
+            "value": 1.2
+          },
+          {
+            "name": "stun_vulnerability",
+            "value": 1.5
+          }
+        ],
+        "damage": 45303.452496
+      }
+    },
+    {
+      "id": "dmg-extra-bonus",
+      "input": {
+        "char": "安比",
+        "level": 60,
+        "wengine": null,
+        "wengine_level": 60,
+        "phase": 1,
+        "discs": [],
+        "flags": [],
+        "stacks": 1,
+        "skill_mv": 2500,
+        "enemy": "boss60",
+        "enemy_stats": {
+          "level": 60,
+          "defence": 952.8,
+          "res": 0.0,
+          "stun": 1.5,
+          "stunned": true,
+          "note": "Lv60 boss, no weakness, stunned"
+        },
+        "crit_mode": "avg",
+        "extra_dmg_bonus_pct": 30.0
+      },
+      "expect": {
+        "element": "electric",
+        "specialty": "stun",
+        "panel": {
+          "base_atk": 583.957,
+          "atk_pct": 0.0,
+          "atk": 583.957,
+          "hp": 7500.7134,
+          "defence": 612.6038,
+          "crit": 0.05,
+          "crit_dmg": 0.5,
+          "pen_rate": 0.0,
+          "pen": 0.0,
+          "impact": 118.0,
+          "anom_mas": 94.0,
+          "anom_prof": 93.0,
+          "ener_regen": 1.2,
+          "dmg_bonus": 0.0
+        },
+        "zones": [
+          {
+            "name": "base",
+            "value": 14598.925
+          },
+          {
+            "name": "damage_bonus",
+            "value": 1.3
+          },
+          {
+            "name": "crit",
+            "value": 1.025
+          },
+          {
+            "name": "defence",
+            "value": 0.4545454545
+          },
+          {
+            "name": "resistance",
+            "value": 1.0
+          },
+          {
+            "name": "stun_vulnerability",
+            "value": 1.5
+          }
+        ],
+        "damage": 13263.455156
+      }
+    },
+    {
+      "id": "dmg-fractional-mv",
+      "input": {
+        "char": "安比",
+        "level": 60,
+        "wengine": null,
+        "wengine_level": 60,
+        "phase": 1,
+        "discs": [],
+        "flags": [],
+        "stacks": 1,
+        "skill_mv": 87.5,
+        "enemy": "boss60",
+        "enemy_stats": {
+          "level": 60,
+          "defence": 952.8,
+          "res": 0.0,
+          "stun": 1.5,
+          "stunned": true,
+          "note": "Lv60 boss, no weakness, stunned"
+        },
+        "crit_mode": "avg",
+        "extra_dmg_bonus_pct": 0.0
+      },
+      "expect": {
+        "element": "electric",
+        "specialty": "stun",
+        "panel": {
+          "base_atk": 583.957,
+          "atk_pct": 0.0,
+          "atk": 583.957,
+          "hp": 7500.7134,
+          "defence": 612.6038,
+          "crit": 0.05,
+          "crit_dmg": 0.5,
+          "pen_rate": 0.0,
+          "pen": 0.0,
+          "impact": 118.0,
+          "anom_mas": 94.0,
+          "anom_prof": 93.0,
+          "ener_regen": 1.2,
+          "dmg_bonus": 0.0
+        },
+        "zones": [
+          {
+            "name": "base",
+            "value": 510.962375
+          },
+          {
+            "name": "damage_bonus",
+            "value": 1.0
+          },
+          {
+            "name": "crit",
+            "value": 1.025
+          },
+          {
+            "name": "defence",
+            "value": 0.4545454545
+          },
+          {
+            "name": "resistance",
+            "value": 1.0
+          },
+          {
+            "name": "stun_vulnerability",
+            "value": 1.5
+          }
+        ],
+        "damage": 357.093023
+      }
+    }
+  ]
+}

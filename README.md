@@ -163,12 +163,15 @@ pip install -e ".[dev]"
 ZZZFORGE_DATA=data/nanoka pytest -q
 ```
 
-测试分两层：
+测试分三层：
 
 - `test_units.py` —— 纯函数，无需数据。锁住防御区口径、穿透顺序、锐伤双因子、30 套 2 件套数值
 - `test_golden.py` —— 需要数据集。检查安比 Lv60 逐项手算值，以及"全部代理人都落在整数 ±0.5 内"这条结构性质
+- `test_conformance.py` —— 校验 `tests/fixtures/golden_cases.json` 未过期
 
 第二条是能在不解包的前提下拿到的最强校验：线性成长模型若少一项，误差会立刻超过 0.5。
+
+第三条是对外的：`golden_cases.json` 是**任何第三方实现的验收标准**。如果你用 TypeScript 重写了引擎，跑过这 27 个用例（容差 1e-6）才算对。接口与常量表见 [docs/CONTRACT.md](docs/CONTRACT.md)。
 
 ## 路线图
 

@@ -33,6 +33,7 @@ from zzzforge.damage import calc_damage
 from zzzforge.dataset import Dataset
 
 from .build import BuildSpec, DiscSpec, build_panel
+from .official import evaluate
 from .assets import basename
 
 ENKA_URL = "https://enka.network/api/zzz/uid/{uid}"
@@ -167,7 +168,10 @@ def normalise_disc(ds: Dataset, store: dict[int, dict], entry: dict) -> dict | N
             continue
         name, per_roll = decoded
         rolls = max(1, int(sub.get("PropertyLevel") or 1))
-        subs.append({"stat": name, "value": per_roll * rolls, "per_roll": per_roll, "rolls": rolls})
+        subs.append({
+            "stat": name, "value": per_roll * rolls, "per_roll": per_roll, "rolls": rolls,
+            "property_id": int(sub.get("PropertyId") or 0),
+        })
 
     return {
         "slot": slot,
@@ -178,7 +182,8 @@ def normalise_disc(ds: Dataset, store: dict[int, dict], entry: dict) -> dict | N
         "set_icon": basename(set_meta.get("icon")),
         "rarity": rarity,
         "level": level,
-        "main": {"stat": main[0], "value": main[1]} if main else None,
+        "main": ({"stat": main[0], "value": main[1],
+                  "property_id": int(main_raw.get("PropertyId") or 0)} if main else None),
         "subs": subs,
         "locked": bool(eq.get("IsLocked")),
         "trash": bool(eq.get("IsTrash")),
@@ -253,8 +258,16 @@ def normalise(ds: Dataset, payload: dict, store: dict[int, dict]) -> dict:
             "discs": discs,
             "set_counts": counts,
             "hidden": bool(av.get("IsHidden")),
+            "fairy": char.get("fairy_recommend") or {},
         }
         agent["panel"] = _panel(ds, agent, av)
+        # Enka exposes no mindscape or signature-weapon id, so only the three
+        # build dimensions are graded. Reporting them is still useful; grading the
+        # missing halves as zero would be a lie.
+        try:
+            agent["build"] = evaluate(ds, agent, parts=("set", "main", "subs"))
+        except Exception:  # noqa: BLE001 - never fail a profile over scoring
+            agent["build"] = None
         agents.append(agent)
 
     return {

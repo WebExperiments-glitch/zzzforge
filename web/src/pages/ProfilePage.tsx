@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Search, RefreshCw, UserRound, ShieldCheck, ExternalLink, Info } from 'lucide-react'
 import { Asset, ElementIcon, SpecialtyIcon, RarityStars } from '@/components/icons'
-import { Button, Card, CardHeader, Chip, Empty, SectionTitle, Spinner, Stat } from '@/components/ui'
+import { Button, Card, CardHeader, Chip, Empty, ProgressBar, SectionTitle, Spinner, Stat } from '@/components/ui'
 import { PageHead } from '@/pages/CalcPage'
 import { ELEMENT_COLOR, SPECIALTY_COLOR, fmt } from '@/lib/format'
 import { api, type PlayerProfile, type ProfileAgent, type ProfileDisc } from '@/lib/api'
@@ -16,6 +16,8 @@ const STAT_LABEL: Record<string, string> = {
   physical_dmg_: '物理伤害', fire_dmg_: '火属性伤害', ice_dmg_: '冰属性伤害',
   electric_dmg_: '电属性伤害', ether_dmg_: '以太伤害', wind_dmg_: '风属性伤害',
 }
+
+const PART_LABEL: Record<string, string> = { set: '套装', main: '主词条', subs: '副词条' }
 
 const PANEL_ROWS = [
   ['atk', '攻击力'], ['hp', '生命值'], ['defence', '防御力'],
@@ -271,6 +273,39 @@ export function ProfilePage() {
                       ))}
                     </div>
                   )}
+                  {agent.build && (
+                    <div className="mt-4 rounded-xl border border-white/[0.06] bg-ink-950/40 p-3">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <span className="text-xs font-semibold text-ink-100">配装匹配度</span>
+                        <span className="display-num text-lg font-bold text-amber">{agent.build.score}/{agent.build.max}</span>
+                        <span className="rounded px-1.5 py-0.5 text-[10px] font-bold"
+                              style={{ background: '#FFB52422', color: '#FFB524' }}>{agent.build.grade}</span>
+                        <span className="text-[10px] text-ink-500">基准：{agent.build.baseline}</span>
+                        <span className="ml-auto text-[10px] text-ink-500">公开展示栏不含影画/专武，故只评套装·主词条·副词条</span>
+                      </div>
+                      <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                        {Object.entries(agent.build.parts).map(([key, part]) => (
+                          <div key={key}>
+                            <div className="flex items-center justify-between text-[10px] text-ink-400">
+                              <span>{PART_LABEL[key] ?? key}</span>
+                              <span className="text-ink-200">{part.score}/{part.max}</span>
+                            </div>
+                            <ProgressBar value={part.score / part.max} height={4}
+                                         color={part.score === part.max ? '#5EE6A8' : '#FFB524'} />
+                            <div className="mt-0.5 text-[10px] text-ink-500">{part.detail}</div>
+                          </div>
+                        ))}
+                      </div>
+                      {agent.build.gaps.length > 0 && (
+                        <ul className="mt-2 space-y-1">
+                          {agent.build.gaps.map((g, i) => (
+                            <li key={i} className="text-[10px] text-ink-300">· {g}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
+
                   <div className="mt-4 grid gap-2 lg:grid-cols-2">
                     {agent.discs.map((d) => <DiscRow key={d.slot} disc={d} />)}
                   </div>

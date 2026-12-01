@@ -8,7 +8,11 @@
 MIT License · SemVer 0.3.0-rc.1 · Python 3.10+ · Node 20+
 ```
 
-**在线试用**：<https://zzzforge.app.workbuddy.host/?sharecode=2WWXTIBKSS> —— 打开即用，无需安装。
+**在线试用**：<https://zzzforge.app.workbuddy.host/?sharecode=2WWXTIBKSS>
+
+> ⚠️ **必须带 `?sharecode=2WWXTIBKSS` 才能打开。** 去掉这一串会返回「链接不完整」的 403 页面，那不是站点挂了。
+> 首次访问后浏览器会记住授权，之后直接输域名也能进。
+
 浏览器里能算伤害、跑驱动盘优化、查图鉴、按 UID 看展示栏角色。
 
 ---

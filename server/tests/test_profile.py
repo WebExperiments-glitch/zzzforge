@@ -105,3 +105,12 @@ def test_normalise_resolves_names_from_our_own_dataset():
     assert agent["weapon"]["name"] == "霰落星殿"
     assert agent["panel"] is not None
     assert agent["panel"]["atk"] == pytest.approx(659 + 743)  # core + W-engine, floored
+
+    # The public lookup grades only the build dimensions: Enka exposes no
+    # mindscape or signature-weapon id, and scoring those as zero would read as
+    # "you have nothing" rather than "we cannot see it".
+    build = agent["build"]
+    assert build is not None
+    assert build["max"] == 80
+    assert set(build["parts"]) == {"set", "main", "subs"}
+    assert 0 <= build["score"] <= 80

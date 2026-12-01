@@ -274,16 +274,24 @@ def normalise_agent(ds: Dataset, entry: dict) -> dict:
 
 
 # --------------------------------------------------------------- graduation --
-def evaluate(ds: Dataset, agent: dict) -> dict:
+ALL_PARTS = ("set", "main", "subs", "level", "weapon")
+
+
+def evaluate(ds: Dataset, agent: dict, parts: tuple[str, ...] = ALL_PARTS) -> dict:
     """Score against the in-game Fairy recommendation.
 
-    Deliberately transparent: every point has a named reason, so a low score can
-    be explained as "4 件套不对 / 5 号位主词条错 / 有效副词条只有 31%" rather
-    than an opaque number.
+    ``parts`` selects which dimensions to grade. The public UID lookup has no
+    mindscape or signature-weapon data, so it asks for ``("set", "main", "subs")``
+    and reports a build-match score rather than pretending the missing halves are
+    zero. The grade is computed from the percentage of the *selected* maximum, so
+    a subset reads on the same S/A/B/C/D scale.
+
+    Deliberately transparent: every lost point has a named reason, so a low score
+    can be explained as "4 件套不对 / 5 号位主词条错 / 有效副词条只有 31%".
     """
     fairy = agent.get("fairy") or {}
-    gaps: list[str] = []
-    parts: dict[str, dict] = {}
+    gaps: dict[str, list[str]] = {key: [] for key in ALL_PARTS}
+    out: dict[str, dict] = {}
 
     set_id_map = {}
     for key, rule in ds.disc_sets().items():
@@ -313,17 +321,16 @@ def evaluate(ds: Dataset, agent: dict) -> dict:
         elif four and any(sorted([four, t]) in [sorted(a) for a in alternates] for t in twos):
             set_score = 18
             set_detail = "符合备选方案"
-            gaps.append("套装符合备选方案，非首选")
+            gaps["set"].append("套装符合备选方案，非首选")
         elif four:
             set_score = 10
             set_detail = f"当前 {four} 4，与推荐不符"
-            gaps.append(f"4 件套应为「{ds.disc_sets().get(primary[0], {}).get('name')}」")
+            gaps["set"].append(f"4 件套应为「{ds.disc_sets().get(primary[0], {}).get('name')}」")
         else:
             set_detail = "未凑齐 4 件套"
-            gaps.append("未凑齐 4 件套")
-    parts["set"] = {"score": set_score, "max": 25, "detail": set_detail}
+            gaps["set"].append("未凑齐 4 件套")
+    out["set"] = {"score": set_score, "max": 25, "detail": set_detail}
 
-    # Main stats on slots 4 / 5 / 6
     wanted_main = {}
     for slot in (4, 5, 6):
         part = fairy.get(f"part{slot}") or {}
@@ -341,14 +348,11 @@ def evaluate(ds: Dataset, agent: dict) -> dict:
             main_hits += 1
         else:
             part = fairy.get(f"part{slot}") or {}
-            gaps.append(f"{slot} 号位主词条应为「{part.get('name') or '推荐属性'}」")
+            gaps["main"].append(f"{slot} 号位主词条应为「{part.get('name') or '推荐属性'}」")
     main_score = round(25 * main_hits / max(1, main_checked)) if main_checked else 0
-    parts["main"] = {
-        "score": main_score, "max": 25,
-        "detail": f"4/5/6 号位命中 {main_hits}/{main_checked}",
-    }
+    out["main"] = {"score": main_score, "max": 25,
+                   "detail": f"4/5/6 号位命中 {main_hits}/{main_checked}"}
 
-    # Substat efficiency: recommended rolls / all rolls on the six discs.
     wanted_subs = {int(x) for x in (fairy.get("part_sub_list") or []) if str(x).isdigit()}
     total_rolls = effective = 0
     for disc in agent.get("discs") or []:
@@ -358,14 +362,11 @@ def evaluate(ds: Dataset, agent: dict) -> dict:
                 effective += sub.get("rolls", 1)
     ratio = effective / max(1, total_rolls)
     sub_score = round(30 * min(1.0, ratio / 0.8))
-    parts["subs"] = {
-        "score": sub_score, "max": 30,
-        "detail": f"推荐副词条有效roll {effective}/{total_rolls}（{ratio * 100:.0f}%，80% 记满分）",
-    }
-    if ratio < 0.5:
-        gaps.append(f"有效副词条仅 {ratio * 100:.0f}%，优先洗 4/5/6 号位")
+    out["subs"] = {"score": sub_score, "max": 30,
+                   "detail": f"推荐副词条有效roll {effective}/{total_rolls}（{ratio * 100:.0f}%，80% 记满分）"}
+    if ratio < 0.5 and total_rolls:
+        gaps["subs"].append(f"有效副词条仅 {ratio * 100:.0f}%，优先洗 4/5/6 号位")
 
-    # Level / core / skill investment
     level_score = 0
     level_score += 4 if agent.get("level", 0) >= 60 else 0
     level_score += 3 if agent.get("core_level", 0) >= 6 else 0
@@ -373,31 +374,32 @@ def evaluate(ds: Dataset, agent: dict) -> dict:
     if active:
         level_score += round(3 * sum(min(12, lv) for lv in active) / (12 * len(active)))
     if agent.get("level", 0) < 60:
-        gaps.append("角色未满 60 级")
+        gaps["level"].append("角色未满 60 级")
     if agent.get("core_level", 0) < 6:
-        gaps.append("核心技未满 A-F")
-    parts["level"] = {"score": level_score, "max": 10, "detail": "等级 / 核心技 / 战斗技能"}
+        gaps["level"].append("核心技未满 A-F")
+    out["level"] = {"score": level_score, "max": 10, "detail": "等级 / 核心技 / 战斗技能"}
 
-    # W-engine: signature is the gacha half of 0+0
     weapon = agent.get("weapon") or {}
     sig_id = agent.get("signature_weapon_id")
     has_sig = bool(sig_id and str(weapon.get("id")) == str(sig_id))
     weapon_score = 10 if has_sig else (3 if weapon else 0)
     if not has_sig:
-        gaps.append(f"未装备专武「{agent.get('signature_weapon_name') or '—'}」")
-    parts["weapon"] = {
-        "score": weapon_score, "max": 10,
-        "detail": "已装备专武" if has_sig else f"当前「{weapon.get('name') or '无'}」",
-    }
+        gaps["weapon"].append(f"未装备专武「{agent.get('signature_weapon_name') or '—'}」")
+    out["weapon"] = {"score": weapon_score, "max": 10,
+                     "detail": "已装备专武" if has_sig else f"当前「{weapon.get('name') or '无'}」"}
 
-    total = sum(p["score"] for p in parts.values())
-    if total >= 90:
+    selected = tuple(k for k in parts if k in out)
+    total = sum(out[k]["score"] for k in selected)
+    maximum = sum(out[k]["max"] for k in selected) or 1
+    pct = total / maximum * 100
+
+    if pct >= 90:
         grade = "S"
-    elif total >= 75:
+    elif pct >= 75:
         grade = "A"
-    elif total >= 55:
+    elif pct >= 55:
         grade = "B"
-    elif total >= 35:
+    elif pct >= 35:
         grade = "C"
     else:
         grade = "D"
@@ -405,9 +407,11 @@ def evaluate(ds: Dataset, agent: dict) -> dict:
     cinema = agent.get("cinema", 0)
     return {
         "score": total,
+        "max": maximum,
+        "percent": round(pct),
         "grade": grade,
-        "parts": parts,
-        "gaps": gaps,
+        "parts": {k: out[k] for k in selected},
+        "gaps": [g for k in selected for g in gaps[k]],
         # 影画+专武，社区通用的 0+0 / 1+1 记法
         "investment": {
             "cinema": cinema,

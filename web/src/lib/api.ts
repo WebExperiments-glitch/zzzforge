@@ -98,12 +98,18 @@ export interface ProfileAgent {
   set_counts: Record<string, number>
   hidden: boolean
   panel: Record<string, number | Record<string, number>> | null
+  // Present on UID lookups: set/main/substats graded against the in-game
+  // recommendation. Enka exposes no mindscape or signature-weapon data, so the
+  // investment half is intentionally absent rather than scored as zero.
+  build: Graduation | null
 }
 export interface OfficialRole {
   uid: string; region: string | null; nickname: string | null; level: number | null
 }
 export interface Graduation {
   score: number
+  max: number
+  percent: number
   grade: string
   parts: Record<string, { score: number; max: number; detail: string }>
   gaps: string[]

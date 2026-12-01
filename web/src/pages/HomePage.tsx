@@ -1,150 +1,195 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, Calculator, Gauge, Library, Shuffle, Sparkles, Zap } from 'lucide-react'
-import { Button, Card, Chip } from '@/components/ui'
-import { Asset, ElementIcon, SpecialtyIcon, RarityStars } from '@/components/icons'
-import { AgentCard } from '@/pages/CodexPage'
+import { ArrowRight, Search } from 'lucide-react'
+import { Card } from '@/components/ui'
+import { Asset } from '@/components/icons'
 import { useApp } from '@/lib/appContext'
 import { STORAGE_KEYS } from '@/lib/store'
-import { ELEMENT_COLOR, SPECIALTY_COLOR, fmt, shortDate } from '@/lib/format'
+import { fmt, shortDate } from '@/lib/format'
 import type { BuildIn } from '@/lib/types'
 
 interface Recent { id: string; character: string; name: string; image: string; damage: number; mv: number; time: string; build: BuildIn }
+
+/** Giant diagonal wordmark used as background texture — the official page's
+ *  signature move: identity from typography instead of artwork. */
+function Wordmark() {
+  return (
+    <div className="pointer-events-none absolute inset-0 select-none overflow-hidden" aria-hidden>
+      <div className="absolute -left-1/4 top-1/2 w-[160%] -translate-y-1/2 -rotate-[18deg]">
+        {[0, 1, 2, 3].map((row) => (
+          <div
+            key={row}
+            className="whitespace-nowrap font-display font-black leading-[0.82] tracking-tighter"
+            style={{
+              fontSize: 'clamp(64px, 11vw, 168px)',
+              color: row % 2 === 0 ? 'rgba(255,255,255,0.042)' : 'rgba(248,216,0,0.045)',
+            }}
+          >
+            ZENLESS ZONE ZERO ZENLESS ZONE ZERO ZENLESS
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 export function HomePage() {
   const navigate = useNavigate()
   const { t, L, characters, weapons, discs, bangboo, meta, online } = useApp()
   const [recent, setRecent] = useState<Recent[]>([])
-  useEffect(() => { try { setRecent(JSON.parse(localStorage.getItem(STORAGE_KEYS.recent) || '[]')) } catch { setRecent([]) } }, [])
-  const sRanks = characters.filter((c) => c.rarity >= 4).slice(0, 8)
+  const [uid, setUid] = useState('')
+
+  useEffect(() => {
+    try { setRecent(JSON.parse(localStorage.getItem(STORAGE_KEYS.recent) || '[]')) } catch { setRecent([]) }
+  }, [])
+
+  // One face for the hero. Prefer an S-rank so the art carries the page.
+  const face = useMemo(() => {
+    const withArt = characters.filter((c) => c.image)
+    return withArt.find((c) => (c.rarity ?? 0) >= 4) ?? withArt[0] ?? null
+  }, [characters])
+
   const counts = meta?.counts ?? {}
+  const openUid = () => {
+    const value = uid.trim()
+    navigate(value ? `/profile?uid=${encodeURIComponent(value)}` : '/profile')
+  }
 
   return (
-    <div className="space-y-8">
-      {/* hero */}
-      <section className="relative overflow-hidden rounded-3xl border border-white/[0.06] bg-ink-900/70">
-        <div className="absolute inset-0 bg-grid" />
-        <div className="absolute -right-32 -top-40 h-[480px] w-[480px] rounded-full blur-3xl" style={{ background: 'radial-gradient(circle, rgba(255,181,36,0.22), transparent 60%)' }} />
-        <div className="absolute -bottom-32 -left-20 h-80 w-80 rounded-full blur-3xl" style={{ background: 'radial-gradient(circle, rgba(139,124,255,0.18), transparent 60%)' }} />
-        <div className="pointer-events-none absolute right-6 top-6 hidden opacity-60 lg:block">
-          <HexRing />
+    <div className="-mt-2 space-y-10">
+      {/* ── hero ─────────────────────────────────────────────── */}
+      <section className="relative overflow-hidden bg-ink-950">
+        <Wordmark />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink-950 via-ink-950/70 to-transparent" />
+
+        {face && (
+          <div className="pointer-events-none absolute -right-16 bottom-0 top-0 hidden w-[46%] md:block">
+            <Asset name={face.image} alt="" width={720}
+                   className="h-full w-full opacity-[0.6]"
+                   fallbackColor="transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-ink-950 via-ink-950/40 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink-950 to-transparent" />
+          </div>
+        )}
+
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-ink-950 to-transparent" />
+        <div className="relative mx-auto max-w-6xl px-6 py-16 sm:py-20 lg:py-24">
+          <div className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.2em] text-amber">
+            <span className="h-1.5 w-1.5 rounded-full bg-amber" />
+            {t('数据版本')} {meta?.data_version ?? '—'}
+            <span className="text-ink-500">·</span>
+            <span className="text-ink-400">{t(online ? '在线' : '离线')}</span>
+          </div>
+
+          <h1 className="mt-6 max-w-2xl font-display text-4xl font-black leading-[1.05] tracking-tight text-ink-50 sm:text-5xl lg:text-6xl">
+            你的绝区零配装
+            <br />
+            <span className="text-amber">差在哪，说清楚</span>
+          </h1>
+
+          <p className="mt-5 max-w-xl text-sm leading-relaxed text-ink-300 sm:text-base">
+            输入 UID，用官方推荐配装逐项对照你的套装、主词条和副词条，直接告诉你差多少分、缺什么。
+            也可以从零算一枪的伤害，每个乘区都摊开给你看。
+          </p>
+
+          <div className="mt-8 flex max-w-lg items-center gap-2">
+            <div className="flex flex-1 items-center gap-2 border border-white/15 bg-ink-900/80 px-3 backdrop-blur">
+              <Search size={15} className="shrink-0 text-ink-400" />
+              <input
+                value={uid}
+                onChange={(e) => setUid(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                onKeyDown={(e) => { if (e.key === 'Enter') openUid() }}
+                inputMode="numeric"
+                placeholder="输入 UID，例如 1301806568"
+                className="w-full bg-transparent py-3 text-sm text-ink-50 outline-none placeholder:text-ink-500"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={openUid}
+              className="shrink-0 bg-amber px-5 py-3 text-sm font-bold text-ink-950 transition hover:brightness-110 active:brightness-95"
+            >
+              查配装
+            </button>
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-ink-400">
+            <Link to="/calc" className="transition hover:text-amber">伤害计算 →</Link>
+            <Link to="/optimize" className="transition hover:text-amber">驱动盘优化 →</Link>
+            <Link to="/codex" className="transition hover:text-amber">图鉴 →</Link>
+            <span className="text-ink-600">|</span>
+            <span className="text-ink-500">
+              {counts.character ?? characters.length} 代理人 · {counts.weapon ?? weapons.length} 音擎 ·{' '}
+              {counts.equipment ?? discs.length} 驱动盘 · {counts.bangboo ?? bangboo.length} 邦布
+            </span>
+          </div>
         </div>
-        <div className="relative grid gap-8 p-6 md:p-10 lg:grid-cols-[1.2fr_1fr] lg:p-12">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber/30 bg-amber/10 px-3 py-1 text-[11px] font-semibold tracking-wider text-amber">
-              <span className="h-1.5 w-1.5 rounded-full bg-amber animate-pulse-soft" />{t('数据版本')} {meta?.data_version ?? '—'} · {t(online ? '在线' : '离线')}
+      </section>
+
+      {/* ── recent: quiet, one line each ──────────────────────── */}
+      <section className="mx-auto max-w-6xl px-6">
+        <div className="mb-3 flex items-baseline justify-between">
+          <h2 className="font-display text-sm font-semibold tracking-wide text-ink-300">{t('最近计算')}</h2>
+          <Link to="/calc" className="text-[11px] text-ink-400 transition hover:text-amber">{t('全部')} ›</Link>
+        </div>
+        <Card className="divide-y divide-white/[0.05]">
+          {recent.length === 0 && (
+            <div className="px-4 py-6 text-xs text-ink-500">
+              {t('暂无记录')}——{t('伤害计算')}页面会自动保存最近配装。
             </div>
-            <h1 className="mt-5 font-display text-4xl font-bold leading-tight tracking-wide text-ink-50 sm:text-5xl lg:text-6xl">
-              绝区零<span className="text-amber text-glow">配装工坊</span>
-            </h1>
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink-200 sm:text-base">
-              开源引擎驱动的伤害计算器与驱动盘优化器。八乘区模型、面板阈值不动点、30 套驱动盘结构化规则，所有计算在本地完成，不依赖第三方服务。
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Button variant="primary" size="md" onClick={() => navigate('/calc')}><Calculator size={16} />{t('伤害计算')}<ArrowRight size={14} /></Button>
-              <Button size="md" onClick={() => navigate('/optimize')}><Gauge size={16} />{t('驱动盘优化')}</Button>
-            </div>
-            <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {[['代理人', counts.character ?? characters.length], ['音擎', counts.weapon ?? weapons.length], ['驱动盘', counts.equipment ?? discs.length], ['邦布', counts.bangboo ?? bangboo.length]].map(([k, v]) => (
-                <div key={k as string} className="rounded-xl border border-white/[0.06] bg-ink-950/60 px-3 py-2.5">
-                  <div className="display-num text-xl font-bold text-ink-50">{v}</div>
-                  <div className="text-[11px] text-ink-400">{t(k as string)}</div>
+          )}
+          {recent.slice(0, 5).map((r) => (
+            <button
+              key={r.id}
+              type="button"
+              onClick={() => { localStorage.setItem(STORAGE_KEYS.build, JSON.stringify(r.build)); navigate('/calc') }}
+              className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition hover:bg-white/[0.03]"
+            >
+              <Asset name={r.image} alt={r.name} width={80} className="h-9 w-9 shrink-0" />
+              <span className="min-w-0 flex-1 truncate text-[13px] text-ink-100">{r.name}</span>
+              <span className="text-[11px] text-ink-500">{t('技能倍率')} {r.mv.toFixed(1)}%</span>
+              <span className="w-20 text-right text-[13px] font-semibold tabular-nums text-ink-100">{fmt(r.damage, 0)}</span>
+              <span className="w-16 text-right text-[11px] text-ink-600">{shortDate(r.time)}</span>
+            </button>
+          ))}
+        </Card>
+      </section>
+
+      {/* ── agents: one row, faces not chips ──────────────────── */}
+      <section className="mx-auto max-w-6xl px-6 pb-4">
+        <div className="mb-3 flex items-baseline justify-between">
+          <h2 className="font-display text-sm font-semibold tracking-wide text-ink-300">{t('代理人')}</h2>
+          <Link to="/codex" className="text-[11px] text-ink-400 transition hover:text-amber">{t('图鉴')} ›</Link>
+        </div>
+        <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-8">
+          {characters.filter((c) => (c.rarity ?? 0) >= 4 && c.image && c.id !== face?.id).slice(0, 8).map((c) => (
+            <Link key={c.id} to={`/codex/agent/${c.id}`}
+                  className="group relative block overflow-hidden bg-ink-900">
+              <Asset name={c.image} alt={L(c.zh, c.en)} width={280} className="aspect-[3/4] w-full opacity-80 transition group-hover:opacity-100">
+                <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-ink-950 via-ink-950/50 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-1.5">
+                  <div className="truncate text-[11px] font-semibold text-ink-50">{L(c.zh, c.en)}</div>
                 </div>
-              ))}
-            </div>
-          </div>
-          <div className="relative hidden lg:block">
-            <div className="absolute inset-x-0 bottom-0 flex items-end justify-end gap-[-8px]">
-              {sRanks.slice(0, 4).map((c, i) => (
-                <Link key={c.id} to={`/codex/agent/${c.id}`} className="group relative -ml-6 block w-36 overflow-hidden rounded-t-2xl border border-white/10 transition-all hover:-translate-y-2 hover:z-10" style={{ zIndex: 4 - i }}>
-                  <Asset name={c.image} alt={c.name} className="aspect-[3/4] w-full" fallbackColor="#15151B">
-                    <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink-950 to-transparent" />
-                    <div className="absolute inset-x-0 bottom-0 p-2"><div className="truncate text-xs font-semibold text-ink-50">{L(c.zh, c.en)}</div></div>
-                  </Asset>
-                </Link>
-              ))}
-            </div>
-          </div>
+              </Asset>
+            </Link>
+          ))}
         </div>
       </section>
 
-      {/* feature grid */}
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {[
-          { to: '/calc', icon: Calculator, zh: '伤害计算', desc: '代理人 · 音擎 · 六件驱动盘 · 触发条件与层数，实时输出面板与乘区明细。', color: '#FFB524' },
-          { to: '/optimize', icon: Gauge, zh: '驱动盘优化', desc: '录入背包，锁定部位，枚举套装分配并剪枝，秒级得到最优组合。', color: '#FF7A1A' },
-          { to: '/codex', icon: Library, zh: '图鉴', desc: '代理人技能倍率、影画、核心被动、音擎、驱动盘、邦布与敌人抗性。', color: '#8B7CFF' },
-          { to: '/gacha', icon: Shuffle, zh: '抽卡记录', desc: '粘贴抽卡链接导入记录，本地合并保存，统计歪率与保底进度。', color: '#4CC9F0' },
-        ].map((f) => (
-          <Link key={f.to} to={f.to} className="card card-hover group p-5">
-            <div className="flex items-center justify-between">
-              <span className="grid h-10 w-10 place-items-center rounded-xl border border-white/[0.06] bg-ink-950/60" style={{ color: f.color }}><f.icon size={18} /></span>
-              <ArrowRight size={16} className="text-ink-500 transition-all group-hover:translate-x-1 group-hover:text-amber" />
-            </div>
-            <div className="mt-4 font-display text-lg font-semibold text-ink-50">{t(f.zh)}</div>
-            <p className="mt-1 text-xs leading-relaxed text-ink-300">{f.desc}</p>
-          </Link>
-        ))}
-      </section>
-
-      <div className="grid gap-5 xl:grid-cols-12">
-        {/* recent */}
-        <section className="xl:col-span-5">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-display text-lg font-semibold text-ink-50">{t('最近计算')}</h2>
-            <Link to="/calc" className="text-xs text-amber hover:underline">{t('全部')} ›</Link>
-          </div>
-          <Card className="divide-y divide-white/[0.06]">
-            {recent.length === 0 && <div className="p-8 text-center text-xs text-ink-400">{t('暂无记录')}——{t('伤害计算')}页面会自动保存最近配装。</div>}
-            {recent.slice(0, 6).map((r) => (
-              <button key={r.id} type="button" onClick={() => { localStorage.setItem(STORAGE_KEYS.build, JSON.stringify(r.build)); navigate('/calc') }}
-                className="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-white/[0.03]">
-                <Asset name={r.image} alt={r.name} className="h-11 w-11 rounded-lg" />
-                <div className="min-w-0 flex-1"><div className="truncate text-sm font-medium text-ink-50">{r.name}</div><div className="text-[11px] text-ink-400">{t('技能倍率')} {r.mv.toFixed(1)}% · {shortDate(r.time)}</div></div>
-                <div className="display-num text-right text-sm font-semibold text-amber">{fmt(r.damage, 0)}</div>
-              </button>
-            ))}
-          </Card>
-        </section>
-
-        {/* agents */}
-        <section className="xl:col-span-7">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-display text-lg font-semibold text-ink-50">{t('代理人')}</h2>
-            <Link to="/codex" className="text-xs text-amber hover:underline">{t('图鉴')} ›</Link>
-          </div>
-          <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
-            {sRanks.slice(0, 10).map((c) => <AgentCard key={c.id} c={c} />)}
-          </div>
-        </section>
-      </div>
-
-      {/* pipeline strip */}
-      <section className="card flex flex-wrap items-center gap-4 p-5">
-        <div className="flex items-center gap-2 text-sm font-semibold text-ink-50"><Zap size={15} className="text-amber" />工作流</div>
-        <div className="flex flex-wrap items-center gap-2 text-xs text-ink-300">
-          <Link to="/codex" className="chip">图鉴查看倍率</Link><span className="text-ink-500">→</span>
-          <Link to="/calc" className="chip">伤害计算</Link><span className="text-ink-500">→</span>
-          <Link to="/optimize" className="chip">驱动盘优化</Link><span className="text-ink-500">→</span>
-          <Link to="/team" className="chip">配队</Link><span className="text-ink-500">→</span>
-          <Link to="/gacha" className="chip">抽卡记录</Link>
+      {/* ── footer line ──────────────────────────────────────── */}
+      <section className="mx-auto max-w-6xl px-6 pb-6">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/[0.06] pt-4 text-[11px] text-ink-500">
+          <span>引擎 zzzforge</span>
+          <span className="text-ink-600">·</span>
+          <span>数据 nanoka</span>
+          <span className="text-ink-600">·</span>
+          <span>计算在浏览器与自托管服务上完成</span>
+          <a href="https://github.com/WebExperiments-glitch/zzzforge" target="_blank" rel="noreferrer"
+             className="ml-auto inline-flex items-center gap-1 text-ink-400 transition hover:text-amber">
+            开源仓库 <ArrowRight size={11} />
+          </a>
         </div>
-        <div className="ml-auto flex items-center gap-1.5 text-[11px] text-ink-400"><Sparkles size={12} className="text-amber" />引擎 zzzforge · 数据 nanoka · 本地计算</div>
       </section>
     </div>
   )
 }
-
-function HexRing() {
-  return (
-    <svg width="260" height="260" viewBox="0 0 200 200" fill="none">
-      <defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FFB524" /><stop offset="1" stopColor="#FF7A1A" /></linearGradient></defs>
-      <polygon points="100,12 178,57 178,143 100,188 22,143 22,57" stroke="url(#hg)" strokeWidth="1.2" fill="none" opacity="0.5" />
-      <polygon points="100,34 159,68 159,132 100,166 41,132 41,68" stroke="#FFB524" strokeWidth="0.8" fill="none" opacity="0.3" />
-      <polygon points="100,58 138,80 138,120 100,142 62,120 62,80" stroke="#FFB524" strokeWidth="0.6" fill="none" opacity="0.2" />
-      {Array.from({ length: 6 }).map((_, i) => { const a = (i * 60 - 90) * Math.PI / 180; return <circle key={i} cx={100 + 78 * Math.cos(a)} cy={100 + 78 * Math.sin(a)} r="2.5" fill="#FFB524" opacity="0.7" /> })}
-    </svg>
-  )
-}
-
-export { ELEMENT_COLOR, SPECIALTY_COLOR, ElementIcon, SpecialtyIcon, RarityStars, Chip }

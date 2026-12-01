@@ -18,7 +18,7 @@ export default {
           100: '#D2D2DC',
           50: '#F3F3F7',
         },
-        amber: { DEFAULT: '#FFB524', soft: '#FFD166', deep: '#E08A00', dim: '#8A6212' },
+        amber: { DEFAULT: '#F8D800', soft: '#FFEB6B', deep: '#C7AE00', dim: '#5C5200' },
         ember: '#FF7A1A',
         srank: '#FFB524',
         arank: '#C77DFF',

@@ -100,11 +100,14 @@ EXPECTED_SET2 = {
     "TheSkyAblaze": {"ether_dmg_": 0.1},
     "FeatheredFate": {"anomProf": 30},
     "ThornedRose": {"def_": 0.16},
+    # added with the 3.4 dataset
+    "MonumentOfTheStar": {"def_": 0.16},
+    "BloodwingNocturne": {"enerRegen": 0.2},
 }
 
 
 def test_set2_table_is_complete_and_unchanged(rules):
-    assert len(rules) == 30
+    assert len(rules) == 32
     assert set(rules) == set(EXPECTED_SET2)
     for key, expected in EXPECTED_SET2.items():
         actual = {e["stat"]: e["value"] for e in rules[key]["set2"]["effects"]}

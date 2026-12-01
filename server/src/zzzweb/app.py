@@ -86,6 +86,17 @@ class Context:
 
     @staticmethod
     def _read_version(data_dir: Path) -> str:
+        # A VERSION marker written by the fetch tool is authoritative: it names the
+        # build the files actually came from. The shared manifest can lag behind
+        # (it still reported 3.3 while the directory held a 3.4 fetch).
+        marker = data_dir / "VERSION"
+        try:
+            if marker.is_file():
+                text = marker.read_text(encoding="utf-8").strip()
+                if text:
+                    return text
+        except Exception:  # noqa: BLE001
+            pass
         manifest = data_dir.parent / "nanoka-manifest.json"
         try:
             doc = json.loads(manifest.read_text(encoding="utf-8"))

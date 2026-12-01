@@ -98,6 +98,11 @@ def main(argv: list[str] | None = None) -> int:
     print(f"target   {out.resolve()}")
     print()
 
+    # Record what was fetched, so the service can report the real data version
+    # instead of guessing from a manifest that may lag behind.
+    (out / "VERSION").write_text(version + "
+", encoding="utf-8")
+
     total_written = total_skipped = total_failed = 0
 
     for kind in [k.strip() for k in args.kinds.split(",") if k.strip()]:

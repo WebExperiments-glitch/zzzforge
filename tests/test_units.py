@@ -173,3 +173,56 @@ def test_zones_multiply_to_total():
     assert total == pytest.approx(expected)
     for zone in zones[1:]:
         assert zone.value > 0
+
+
+# -- W-engine passives -------------------------------------------------
+
+def test_wengine_passive_applies_only_the_unconditional_part():
+    from zzzforge.panel import Panel, apply_wengine_talents, load_wengine_talents
+
+    talents = load_wengine_talents()
+    assert "14109" in talents, "霰落星殿 must be transcribed"
+
+    panel = Panel()          # Panel starts at the 50% base crit DMG
+    touched = apply_wengine_talents(panel, "14109", 1)   # 暴击伤害提升50%
+    assert touched == ["crit_dmg"]
+    assert panel.crit_dmg == pytest.approx(0.5 + 0.5)
+
+    # Refinement scales it: R5 is 80%
+    r5 = Panel()
+    apply_wengine_talents(r5, "14109", 5)
+    assert r5.crit_dmg == pytest.approx(0.5 + 0.8)
+
+
+def test_wengine_without_transcription_changes_nothing():
+    from zzzforge.panel import Panel, apply_wengine_talents
+
+    panel = Panel()
+    before = panel.crit_dmg
+    assert apply_wengine_talents(panel, "99999", 1) == []
+    assert panel.crit_dmg == before
+
+
+def test_points_and_flat_stats_do_not_land_in_percent_buckets():
+    """冲击力点数 and 充能/秒 must not be treated as percentages."""
+    from zzzforge.panel import Panel, apply_wengine_talents
+
+    impact = Panel()
+    apply_wengine_talents(impact, "14157", 1)     # 冲击力提升30点
+    assert impact.impact_flat == pytest.approx(30)
+    assert impact.impact_pct == 0.0
+
+    regen = Panel()
+    apply_wengine_talents(regen, "14145", 1)      # 能量自动回复提升0.4点/秒
+    assert regen.ener_regen_base == pytest.approx(0.4)
+    assert regen.ener_regen_pct == 0.0
+
+
+def test_every_transcribed_entry_has_five_refinement_values():
+    from zzzforge.panel import load_wengine_talents
+
+    for weapon_id, entry in load_wengine_talents().items():
+        assert entry["effects"], weapon_id
+        for effect in entry["effects"]:
+            assert len(effect["values"]) == 5, f"{weapon_id} {effect['stat']}"
+            assert effect["unit"] in ("pct", "points", "flat"), weapon_id

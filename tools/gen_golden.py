@@ -164,7 +164,10 @@ def main(argv: list[str] | None = None) -> int:
 
     doc = {
         "_schema": {
-            "version": 1,
+            "version": 2,
+            "changed_in_2": "W-engine passives (unconditional part) now apply to the "
+                            "panel. Any case with a W-engine can differ from v1; "
+                            "regenerate before trusting an old fixture.",
             "purpose": "cross-implementation conformance fixtures for zzzforge",
             "tolerance": "1e-6 relative on every numeric field",
             "regenerate": "python tools/gen_golden.py",

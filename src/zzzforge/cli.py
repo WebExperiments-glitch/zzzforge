@@ -86,6 +86,8 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--flag", action="append", default=[],
                        help="assert a rule condition (repeatable), e.g. --flag skillCrit")
         p.add_argument("--stacks", type=int, default=1, help="stack count for stacking sets")
+        p.add_argument("--no-talents", action="store_true",
+                       help="ignore the W-engine passive (unconditional part) — for auditing")
         p.add_argument("--no-core", action="store_true",
                        help="exclude the core-skill stat bonus (the in-game panel includes it)")
         p.add_argument("--json", action="store_true", help="emit machine-readable JSON")
@@ -172,7 +174,8 @@ def main(argv: list[str] | None = None) -> int:
         except DatasetError as exc:
             print(f"error: {exc}", file=sys.stderr)
             return 2
-        apply_wengine(panel, wengine, args.wengine_level, args.phase)
+        apply_wengine(panel, wengine, args.wengine_level, args.phase,
+                      talents=not args.no_talents)
         name = f"{name} + {wengine.get('name')} (R{args.phase})"
 
     rules = dataset.disc_sets()

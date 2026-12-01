@@ -15,7 +15,9 @@ the dataset and divided by 1e4 on read.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from .constants import WENGINE_ASC_ATK, WENGINE_ASC_SECOND
 
@@ -285,11 +287,58 @@ _WENGINE_STATS: dict[str, str] = {
 }
 
 
-def apply_wengine(panel: Panel, wengine: dict, level: int = 60, refinement: int = 1) -> None:
+_TALENTS: dict[str, dict] | None = None
+
+
+def load_wengine_talents() -> dict[str, dict]:
+    """Unconditional W-engine passives, transcribed from the R1-R5 text.
+
+    Conditional halves are deliberately absent; see ``unmodeled`` on each entry.
+    """
+    global _TALENTS
+    if _TALENTS is None:
+        path = Path(__file__).parent / "data" / "wengine-talents.json"
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        _TALENTS = doc["items"]
+    return _TALENTS
+
+
+def apply_wengine_talents(panel: Panel, wengine_id, refinement: int = 1) -> list[str]:
+    """Apply the unconditional part of one W-engine's passive.
+
+    Returns the stat keys that were touched, so callers (and tests) can tell
+    "no passive" apart from "passive we do not model".
+    """
+    entry = load_wengine_talents().get(str(wengine_id))
+    if not entry:
+        return []
+    index = max(0, min(4, int(refinement or 1) - 1))
+    touched: list[str] = []
+    for effect in entry.get("effects") or []:
+        values = effect.get("values") or []
+        if index >= len(values):
+            continue
+        unit = effect.get("unit")
+        raw = values[index]
+        value = raw / 100.0 if unit == "pct" else float(raw)
+        stat = effect["stat"]
+        # Talent data already uses Panel field names, so a direct attribute write
+        # keeps flat impact / energy-regen out of the percent buckets that
+        # Panel.add() would put them in.
+        if hasattr(panel, stat):
+            setattr(panel, stat, getattr(panel, stat) + value)
+        else:
+            panel.extra[stat] = panel.extra.get(stat, 0.0) + value
+        touched.append(stat)
+    return touched
+
+
+def apply_wengine(panel: Panel, wengine: dict, level: int = 60, refinement: int = 1,
+                  talents: bool = True) -> None:
     """Fold one W-engine into the panel.
 
-    ``refinement`` (1-5) only scales the passive; this function records it on
-    the panel but does not yet evaluate ``wengine['talents']`` — see ROADMAP.
+    ``refinement`` (1-5) scales both the secondary stat and the passive. Set
+    ``talents=False`` to get the pre-passive behaviour (useful for comparing).
     """
     levels = wengine.get("level") or {}
     rate = levels.get(str(level), {}).get("rate", levels.get("60", {}).get("rate", 94090))
@@ -313,5 +362,10 @@ def apply_wengine(panel: Panel, wengine: dict, level: int = 60, refinement: int 
             panel.extra[name] = panel.extra.get(name, 0.0) + value
     else:
         setattr(panel, attr, getattr(panel, attr) + value)
+
+    if talents:
+        touched = apply_wengine_talents(panel, wengine.get("id"), refinement)
+        if touched:
+            panel.extra["wengine_talent_applied"] = len(touched)
 
     panel.extra["wengine_refinement"] = refinement

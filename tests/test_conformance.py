@@ -38,7 +38,7 @@ def dataset() -> Dataset:
 
 def test_fixture_file_is_present_and_shaped():
     doc = json.loads(FIXTURE.read_text(encoding="utf-8"))
-    assert doc["_schema"]["version"] == 1
+    assert doc["_schema"]["version"] == 2
     assert len(doc["cases"]) >= 20
     ids = [c["id"] for c in doc["cases"]]
     assert len(ids) == len(set(ids)), "case ids must be unique"

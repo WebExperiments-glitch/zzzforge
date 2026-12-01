@@ -5,6 +5,7 @@ import { Calculator, Gauge, Home, Library, Settings, Shuffle, Users, UserRound, 
 import { Logo, Hazard } from '@/components/icons'
 import { useApp } from '@/lib/appContext'
 import { cn } from '@/lib/cn'
+import { ACCOUNT_CHECKUP } from '@/lib/features'
 
 const NAV = [
   { to: '/', icon: Home, zh: '首页', end: true },
@@ -12,7 +13,7 @@ const NAV = [
   { to: '/optimize', icon: Gauge, zh: '驱动盘优化' },
   { to: '/codex', icon: Library, zh: '图鉴' },
   { to: '/profile', icon: UserRound, zh: '玩家查询' },
-  { to: '/official', icon: Swords, zh: '账号体检' },
+  ...(ACCOUNT_CHECKUP ? [{ to: '/official', icon: Swords, zh: '账号体检' }] : []),
   { to: '/team', icon: Users, zh: '配队' },
   { to: '/gacha', icon: Shuffle, zh: '抽卡记录' },
 ]

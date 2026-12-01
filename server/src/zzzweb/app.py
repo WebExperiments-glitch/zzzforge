@@ -488,55 +488,59 @@ def create_app(data_dir: str | None = None, web_dist: str | None = None) -> Fast
         data["fetched_at"] = int(result.fetched_at)
         return data
 
-    # --------------------------------------------------------------- login --
-    @app.post("/api/login/qr")
-    def login_qr_create() -> dict:
-        """Generate a 米游社 QR code; the user scans it with the miHoYo app."""
-        try:
-            return qr_create()
-        except LoginError as exc:
-            raise HTTPException(exc.status, str(exc)) from exc
+    # Account features proxy 米游社 credentials, so they are opt-in and off by
+    # default. A public deployment has no reason to expose an endpoint that
+    # forwards somebody's account cookie.
+    if os.environ.get("ZZZFORGE_ALLOW_ACCOUNT") == "1":
+        # --------------------------------------------------------------- login --
+        @app.post("/api/login/qr")
+        def login_qr_create() -> dict:
+            """Generate a 米游社 QR code; the user scans it with the miHoYo app."""
+            try:
+                return qr_create()
+            except LoginError as exc:
+                raise HTTPException(exc.status, str(exc)) from exc
 
-    @app.post("/api/login/qr/status")
-    def login_qr_status(body: dict) -> dict:
-        """Poll until the user confirms. Returns the cookie on ``Confirmed``."""
-        ticket = str(body.get("ticket") or "").strip()
-        if not ticket:
-            raise HTTPException(400, "缺少 ticket")
-        try:
-            return qr_query(ticket)
-        except LoginError as exc:
-            raise HTTPException(exc.status, str(exc)) from exc
+        @app.post("/api/login/qr/status")
+        def login_qr_status(body: dict) -> dict:
+            """Poll until the user confirms. Returns the cookie on ``Confirmed``."""
+            ticket = str(body.get("ticket") or "").strip()
+            if not ticket:
+                raise HTTPException(400, "缺少 ticket")
+            try:
+                return qr_query(ticket)
+            except LoginError as exc:
+                raise HTTPException(exc.status, str(exc)) from exc
 
-    # ------------------------------------------------------------ official --
-    @app.post("/api/official/roles")
-    def official_role_list(body: dict) -> dict:
-        """List ZZZ accounts bound to a 米游社 cookie.
+        # ------------------------------------------------------------ official --
+        @app.post("/api/official/roles")
+        def official_role_list(body: dict) -> dict:
+            """List ZZZ accounts bound to a 米游社 cookie.
 
-        The cookie arrives in the JSON body and is never written to disk.
-        """
-        cookie = str(body.get("cookie") or "").strip()
-        if not cookie:
-            raise HTTPException(400, "请先填入米游社 Cookie")
-        try:
-            return {"roles": official_roles(cookie)}
-        except OfficialError as exc:
-            raise HTTPException(exc.status, str(exc)) from exc
+            The cookie arrives in the JSON body and is never written to disk.
+            """
+            cookie = str(body.get("cookie") or "").strip()
+            if not cookie:
+                raise HTTPException(400, "请先填入米游社 Cookie")
+            try:
+                return {"roles": official_roles(cookie)}
+            except OfficialError as exc:
+                raise HTTPException(exc.status, str(exc)) from exc
 
-    @app.post("/api/official/profile")
-    def official_profile(body: dict) -> dict:
-        """Full owned roster plus graduation diagnosis from 米游社."""
-        cookie = str(body.get("cookie") or "").strip()
-        uid = str(body.get("uid") or "").strip()
-        region = str(body.get("region") or "").strip()
-        if not cookie:
-            raise HTTPException(400, "请先填入米游社 Cookie")
-        if not uid or not region:
-            raise HTTPException(400, "缺少 uid 或 region，请先获取账号列表")
-        try:
-            return official_full(ctx.dataset, cookie, uid, region)
-        except OfficialError as exc:
-            raise HTTPException(exc.status, str(exc)) from exc
+        @app.post("/api/official/profile")
+        def official_profile(body: dict) -> dict:
+            """Full owned roster plus graduation diagnosis from 米游社."""
+            cookie = str(body.get("cookie") or "").strip()
+            uid = str(body.get("uid") or "").strip()
+            region = str(body.get("region") or "").strip()
+            if not cookie:
+                raise HTTPException(400, "请先填入米游社 Cookie")
+            if not uid or not region:
+                raise HTTPException(400, "缺少 uid 或 region，请先获取账号列表")
+            try:
+                return official_full(ctx.dataset, cookie, uid, region)
+            except OfficialError as exc:
+                raise HTTPException(exc.status, str(exc)) from exc
 
     # -------------------------------------------------------------- assets --
     @app.get("/api/img/{name}")

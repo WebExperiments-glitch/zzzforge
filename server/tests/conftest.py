@@ -14,6 +14,10 @@ from pathlib import Path
 
 import pytest
 
+# Account routes are opt-in (they proxy 米游社 credentials). The tests are here to
+# exercise them, so turn them on for the test session.
+os.environ.setdefault("ZZZFORGE_ALLOW_ACCOUNT", "1")
+
 # server/tests/ -> server/ -> repo root
 REPO_ROOT = Path(__file__).resolve().parents[2]
 

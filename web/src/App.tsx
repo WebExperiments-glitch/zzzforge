@@ -1,4 +1,4 @@
-import { Suspense } from 'react'
+import { Suspense, lazy } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AppProvider } from '@/lib/appContext'
 import { AppShell } from '@/components/layout/AppShell'
@@ -11,7 +11,14 @@ import { TeamPage } from '@/pages/TeamPage'
 import { GachaPage } from '@/pages/GachaPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { ProfilePage } from '@/pages/ProfilePage'
-import { OfficialPage } from '@/pages/OfficialPage'
+import { ACCOUNT_CHECKUP } from '@/lib/features'
+
+// Loaded only when the account-checkup feature is compiled in. A plain static
+// import would keep the whole page in the public bundle even with the route
+// behind a constant.
+const OfficialPage = ACCOUNT_CHECKUP
+  ? lazy(() => import('@/pages/OfficialPage').then((m) => ({ default: m.OfficialPage })))
+  : null
 
 function Fallback() {
   return <div className="grid min-h-[50vh] place-items-center text-ink-300"><Spinner /></div>
@@ -33,7 +40,9 @@ export default function App() {
             <Route path="/codex/bangboo/:id" element={<BangbooDetailPage />} />
             <Route path="/codex/enemy/:id" element={<EnemyDetailPage />} />
             <Route path="/profile" element={<ProfilePage />} />
-            <Route path="/official" element={<OfficialPage />} />
+            {OfficialPage && (
+              <Route path="/official" element={<Suspense fallback={<Fallback />}><OfficialPage /></Suspense>} />
+            )}
             <Route path="/team" element={<TeamPage />} />
             <Route path="/gacha" element={<GachaPage />} />
             <Route path="/settings" element={<SettingsPage />} />

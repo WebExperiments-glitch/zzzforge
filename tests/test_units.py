@@ -254,3 +254,55 @@ def test_unknown_scaling_is_rejected():
     with pytest.raises(ValueError):
         calc_damage(Panel(), 100, {"level": 60, "defence": 1000, "res": 0, "stun": 1, "stunned": False},
                     scaling="hp")
+
+
+# -- sharp (锐化) damage -----------------------------------------------
+
+def test_sharp_damage_uses_its_own_crit_stat():
+    from zzzforge.damage import calc_damage
+    from zzzforge.panel import Panel
+
+    enemy = {"level": 60, "defence": 952.8, "res": 0.0, "stun": 1.0, "stunned": False}
+    panel = Panel(def_base=400.0, crit=0.5, crit_dmg=0.5, sharp_crit_dmg=1.5)
+
+    standard, _ = calc_damage(panel, 100, enemy, "avg", 0.0, None, "def", "standard")
+    sharp, zones = calc_damage(panel, 100, enemy, "avg", 0.0, None, "def", "sharp")
+
+    # standard: 1 + 0.5*0.5 = 1.25 ; sharp: 1 + 0.5*1.5 = 1.75
+    assert standard == pytest.approx(sharp * 1.25 / 1.75)
+    assert "锐暴" in zones[2].detail
+
+
+def test_sharp_crit_above_100_percent_rolls_twice():
+    from zzzforge.damage import calc_damage
+    from zzzforge.panel import Panel
+
+    enemy = {"level": 60, "defence": 952.8, "res": 0.0, "stun": 1.0, "stunned": False}
+    panel = Panel(def_base=400.0, crit=1.5, sharp_crit_dmg=1.5)
+    _, zones = calc_damage(panel, 100, enemy, "avg", 0.0, None, "def", "sharp")
+    # (1 + 1*1.5) * (1 + 0.5*1.5) = 2.5 * 1.75
+    assert zones[2].value == pytest.approx(2.5 * 1.75)
+
+
+def test_sharp_forced_crit_and_double_crit():
+    from zzzforge.damage import calc_damage
+    from zzzforge.panel import Panel
+
+    enemy = {"level": 60, "defence": 952.8, "res": 0.0, "stun": 1.0, "stunned": False}
+    panel = Panel(def_base=400.0, crit=0.0, sharp_crit_dmg=1.5)
+    _, forced = calc_damage(panel, 100, enemy, "crit", 0.0, None, "def", "sharp")
+    _, double = calc_damage(panel, 100, enemy, "doubleCrit", 0.0, None, "def", "sharp")
+    assert forced[2].value == pytest.approx(2.5)
+    assert double[2].value == pytest.approx(2.5 ** 2)
+
+
+def test_standard_agents_are_unaffected_by_sharp_support():
+    """Agents with sharp_crit_dmg == 0 must keep the plain crit formula."""
+    from zzzforge.damage import calc_damage
+    from zzzforge.panel import Panel
+
+    enemy = {"level": 60, "defence": 952.8, "res": 0.0, "stun": 1.0, "stunned": False}
+    panel = Panel(char_base_atk=1000.0, crit=0.5, crit_dmg=1.0)
+    _, zones = calc_damage(panel, 100, enemy, "avg")
+    assert zones[2].value == pytest.approx(1.5)
+    assert "锐暴" not in zones[2].detail

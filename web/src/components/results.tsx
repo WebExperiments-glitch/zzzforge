@@ -58,8 +58,15 @@ export function DamageHero({ result, baseline, loading, error }: { result: CalcR
             <span className="text-ink-500">·</span><span>{t('期望伤害')}</span>
           </div>
           {result?.scaling === 'def' && (
-            <div className="mt-2 inline-flex items-center gap-1.5 rounded border border-amber/30 bg-amber/[0.08] px-2 py-1 text-[10px] font-semibold text-amber">
-              锋御职业 · 倍率作用于防御力 {fmt(result.scaled_stat, 0)}
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center gap-1 rounded border border-amber/30 bg-amber/[0.08] px-2 py-1 text-[10px] font-semibold text-amber">
+                锋御职业 · 倍率作用于防御力 {fmt(result.scaled_stat, 0)}
+              </span>
+              {result.damage_type === 'sharp' && (
+                <span className="inline-flex items-center rounded border border-white/15 px-2 py-1 text-[10px] text-ink-300">
+                  锐化伤害 · 锐暴 {fmt(result.sharp_crit_dmg * 100, 1)}%
+                </span>
+              )}
             </div>
           )}
           <div className="mt-2 flex items-baseline gap-3">

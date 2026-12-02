@@ -82,6 +82,7 @@ def laceration_multiplier(crit: float, laceration: float) -> float:
 
 
 SCALINGS = ("atk", "def")
+DAMAGE_TYPES = ("standard", "sharp")
 
 
 def scaling_for_specialty(specialty: str | None) -> str:
@@ -102,6 +103,7 @@ def calc_damage(
     extra_dmg_bonus: float = 0.0,
     element_key: str | None = None,
     scaling: str = "atk",
+    damage_type: str = "standard",
 ) -> tuple[float, list[Zone]]:
     """Compute expected damage and the zone breakdown behind it.
 
@@ -111,6 +113,8 @@ def calc_damage(
     """
     if scaling not in SCALINGS:
         raise ValueError(f"scaling must be one of {SCALINGS}")
+    if damage_type not in DAMAGE_TYPES:
+        raise ValueError(f"damage_type must be one of {DAMAGE_TYPES}")
     if crit_mode not in CRIT_MODES:
         raise ValueError(f"crit_mode must be one of {CRIT_MODES}")
 
@@ -124,7 +128,24 @@ def calc_damage(
                                  + (" (DEF)" if scaling == "def" else ""))]
     zones.append(Zone("damage_bonus", 1 + dmg_bonus, f"1 + {dmg_bonus * 100:.1f}%"))
 
-    cm, crit_detail = crit_zone(panel.crit, panel.crit_dmg, crit_mode)
+    # 锐化伤害 (Sharp DMG) rolls against its own crit stat, and crit rate above
+    # 100% gets a second roll. Formula matches frzyc's laceration_mult_.
+    if damage_type == "sharp":
+        lac = panel.sharp_crit_dmg
+        if crit_mode == "nonCrit":
+            cm, crit_detail = 1.0, "锐暴 1（不暴击）"
+        elif crit_mode == "crit":
+            cm, crit_detail = 1 + lac, f"锐暴 1 + {lac * 100:.1f}%（必暴）"
+        elif crit_mode == "doubleCrit":
+            cm, crit_detail = (1 + lac) ** 2, f"锐暴 (1 + {lac * 100:.1f}%)^2（双锐暴）"
+        else:
+            cm = laceration_multiplier(panel.crit, lac)
+            crit_detail = (
+                f"锐暴 1 + {min(panel.crit, 1) * 100:.1f}% x {lac * 100:.1f}%"
+                + (f" (超暴击 {max(panel.crit - 1, 0) * 100:.1f}%)" if panel.crit > 1 else "")
+            )
+    else:
+        cm, crit_detail = crit_zone(panel.crit, panel.crit_dmg, crit_mode)
     zones.append(Zone("crit", cm, crit_detail))
 
     dzone, eff_def, factor = defence_zone(

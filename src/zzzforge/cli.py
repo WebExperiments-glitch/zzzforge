@@ -11,7 +11,7 @@ from .constants import (
     ELEMENT_KEY, ELEMENT_ZH, ENEMY_PRESETS, ELEMENTAL_DMG_KEYS,
     SPECIALTY_KEY, SPECIALTY_ZH,
 )
-from .damage import CRIT_MODES, SCALINGS, calc_damage, scaling_for_specialty
+from .damage import CRIT_MODES, DAMAGE_TYPES, SCALINGS, calc_damage, scaling_for_specialty
 from .dataset import Dataset, DatasetError, load_disc_sets, resolve_data_dir
 from .discs import DiscContext, evaluate_set
 from .panel import Panel, apply_wengine, character_panel
@@ -98,6 +98,8 @@ def build_parser() -> argparse.ArgumentParser:
             p.add_argument("--crit", default="avg", choices=list(CRIT_MODES))
             p.add_argument("--scaling", default=None, choices=list(SCALINGS),
                            help="stat the multiplier applies to; defaults to DEF for 锋御")
+            p.add_argument("--damage-type", default=None, choices=list(DAMAGE_TYPES),
+                           help="sharp = 锐化伤害, auto-detected for 锋御")
             p.add_argument("--dmg-bonus", type=float, default=0.0,
                            help="extra damage bonus in percentage points")
 
@@ -213,8 +215,10 @@ def main(argv: list[str] | None = None) -> int:
     enemy = ENEMY_PRESETS[args.enemy]
     element_key = f"{element_en}_dmg_" if element_en in ELEMENTAL_DMG_KEYS else None
     scaling = args.scaling or scaling_for_specialty(specialty_en)
+    damage_type = args.damage_type or ("sharp" if panel.sharp_crit_dmg > 0 else "standard")
     final, zones = calc_damage(
-        panel, args.skill, enemy, args.crit, args.dmg_bonus / 100.0, element_key, scaling
+        panel, args.skill, enemy, args.crit, args.dmg_bonus / 100.0, element_key,
+        scaling, damage_type,
     )
 
     if args.json:
@@ -229,6 +233,7 @@ def main(argv: list[str] | None = None) -> int:
             "skill_mv": args.skill,
             "crit_mode": args.crit,
             "scaling": scaling,
+            "damage_type": damage_type,
             "zones": [{"name": z.name, "value": round(z.value, 6), "detail": z.detail} for z in zones],
             "damage": round(final, 2),
         }, ensure_ascii=False, indent=2))

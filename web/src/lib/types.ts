@@ -193,6 +193,8 @@ export interface CalcResult {
   // 锋御 (Armorer) scales off DEF; everything else off ATK.
   scaling: 'atk' | 'def'
   scaled_stat: number
+  damage_type: 'standard' | 'sharp'
+  sharp_crit_dmg: number
   damage: number
   zones: Zone[]
 }

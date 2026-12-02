@@ -279,15 +279,19 @@ def damage_json(result: BuildResult, spec: BuildSpec, enemy: dict) -> dict:
     target["res"] = resolve_element_res(enemy, element)
     # 锋御 (Armorer) multiplies DEF, everyone else multiplies ATK.
     scaling = scaling_for_specialty(result.specialty)
+    # 锋御 deals 锐化伤害 exclusively; its crit rolls against sharp_crit_dmg.
+    damage_type = "sharp" if result.panel.sharp_crit_dmg > 0 else "standard"
     final, zones = calc_damage(
         result.panel, float(spec.skill_mv), target, spec.crit_mode or "avg",
-        float(spec.extra_dmg_bonus or 0.0), element_key, scaling,
+        float(spec.extra_dmg_bonus or 0.0), element_key, scaling, damage_type,
     )
     return {
         "enemy": {**target, "res_table": enemy.get("res") if isinstance(enemy.get("res"), dict) else None},
         "skill_mv": spec.skill_mv,
         "crit_mode": spec.crit_mode,
         "scaling": scaling,
+        "damage_type": damage_type,
+        "sharp_crit_dmg": round(result.panel.sharp_crit_dmg, 4),
         "scaled_stat": round(result.panel.defence if scaling == "def" else result.panel.atk, 1),
         "damage": round(final, 2),
         "zones": [{"name": z.name, "value": round(z.value, 6), "detail": z.detail} for z in zones],

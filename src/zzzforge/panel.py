@@ -54,7 +54,10 @@ class Panel:
 
     # --- additive combat stats -------------------------------------
     crit: float = 0.05
-    crit_dmg: float = 0.50
+    crit_dmg: float = 0.5
+    # Sharp (锐化) damage crits off a separate stat; only 锋御 agents have it.
+    # 0.0 means the agent deals standard damage.
+    sharp_crit_dmg: float = 0.00
     pen_rate: float = 0.0
     pen: float = 0.0
     dmg_bonus: float = 0.0
@@ -188,6 +191,7 @@ def character_panel(char: dict, level: int = 60, core: bool = True) -> Panel:
 
     p.crit = stats.get("crit", 500) / 10000.0
     p.crit_dmg = stats.get("crit_damage", 5000) / 10000.0
+    p.sharp_crit_dmg = stats.get("sharp_critical_damage", 0) / 10000.0
     p.pen_rate = stats.get("pen_rate", 0) / 10000.0
     p.pen = stats.get("pen_delta", 0) / 10000.0
 

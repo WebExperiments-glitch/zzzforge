@@ -307,38 +307,80 @@ def load_wengine_talents() -> dict[str, dict]:
     return _TALENTS
 
 
-def apply_wengine_talents(panel: Panel, wengine_id, refinement: int = 1) -> list[str]:
-    """Apply the unconditional part of one W-engine's passive.
+def _add_stat(panel: Panel, stat: str, value: float) -> None:
+    # Talent data already uses Panel field names, so a direct attribute write
+    # keeps flat impact / energy-regen out of the percent buckets that
+    # Panel.add() would put them in.
+    if hasattr(panel, stat):
+        setattr(panel, stat, getattr(panel, stat) + value)
+    else:
+        panel.extra[stat] = panel.extra.get(stat, 0.0) + value
 
-    Returns the stat keys that were touched, so callers (and tests) can tell
-    "no passive" apart from "passive we do not model".
+
+def apply_wengine_talents(panel: Panel, wengine_id, refinement: int = 1,
+                          flags=(), stacks: int | None = None) -> list[str]:
+    """Apply one W-engine's passive to the panel.
+
+    Unconditional effects always apply. Conditional blocks follow the declarative
+    ``when`` field:
+
+    ``always``        unconditional
+    ``stacks``        active while stacks > 0; ``perStack`` effects scale by it
+    ``stack_at:N``    activates once the stack counter reaches N
+    ``flag:<name>``   only when the caller declares that flag
+
+    ``stacks`` defaults to the engine's declared cap (max stacks), which is the
+    usual assumption when comparing builds; pass an explicit number to be
+    conservative. Returns the stat keys touched, so "no passive" is
+    distinguishable from "passive we do not model".
     """
     entry = load_wengine_talents().get(str(wengine_id))
     if not entry:
         return []
     index = max(0, min(4, int(refinement or 1) - 1))
     touched: list[str] = []
-    for effect in entry.get("effects") or []:
+
+    def apply_effect(effect: dict, scale: float) -> None:
         values = effect.get("values") or []
-        if index >= len(values):
-            continue
-        unit = effect.get("unit")
+        if index >= len(values) or values[index] is None:
+            return
         raw = values[index]
-        value = raw / 100.0 if unit == "pct" else float(raw)
-        stat = effect["stat"]
-        # Talent data already uses Panel field names, so a direct attribute write
-        # keeps flat impact / energy-regen out of the percent buckets that
-        # Panel.add() would put them in.
-        if hasattr(panel, stat):
-            setattr(panel, stat, getattr(panel, stat) + value)
+        value = (raw / 100.0 if effect.get("unit") == "pct" else float(raw)) * scale
+        _add_stat(panel, effect["stat"], value)
+        touched.append(effect["stat"])
+
+    for effect in entry.get("effects") or []:
+        apply_effect(effect, 1.0)
+
+    cap = int(entry.get("stacks") or 1)
+    current = cap if stacks is None else max(0, min(int(stacks), cap))
+    flag_set = set(flags or ())
+    for block in entry.get("conditional") or []:
+        kind = str(block.get("when") or "")
+        scale = 1.0
+        if kind == "always":
+            pass
+        elif kind == "stacks":
+            if current <= 0:
+                continue
+        elif kind.startswith("stack_at:"):
+            if current < int(kind.split(":", 1)[1]):
+                continue
+        elif kind.startswith("flag:"):
+            if kind.split(":", 1)[1] not in flag_set:
+                continue
         else:
-            panel.extra[stat] = panel.extra.get(stat, 0.0) + value
-        touched.append(stat)
+            continue
+        for effect in block.get("effects") or []:
+            apply_effect(effect, current if effect.get("perStack") else scale)
+
+    if touched:
+        panel.extra["wengine_stacks"] = float(current)
     return touched
 
 
 def apply_wengine(panel: Panel, wengine: dict, level: int = 60, refinement: int = 1,
-                  talents: bool = True) -> None:
+                  talents: bool = True, flags=(), stacks: int | None = None) -> None:
     """Fold one W-engine into the panel.
 
     ``refinement`` (1-5) scales both the secondary stat and the passive. Set
@@ -368,7 +410,7 @@ def apply_wengine(panel: Panel, wengine: dict, level: int = 60, refinement: int 
         setattr(panel, attr, getattr(panel, attr) + value)
 
     if talents:
-        touched = apply_wengine_talents(panel, wengine.get("id"), refinement)
+        touched = apply_wengine_talents(panel, wengine.get("id"), refinement, flags, stacks)
         if touched:
             panel.extra["wengine_talent_applied"] = len(touched)
 

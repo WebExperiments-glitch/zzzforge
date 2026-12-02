@@ -222,8 +222,11 @@ def test_every_transcribed_entry_has_five_refinement_values():
     from zzzforge.panel import load_wengine_talents
 
     for weapon_id, entry in load_wengine_talents().items():
-        assert entry["effects"], weapon_id
-        for effect in entry["effects"]:
+        effects = list(entry.get("effects") or [])
+        for block in entry.get("conditional") or []:
+            effects.extend(block.get("effects") or [])
+        assert effects, weapon_id
+        for effect in effects:
             assert len(effect["values"]) == 5, f"{weapon_id} {effect['stat']}"
             assert effect["unit"] in ("pct", "points", "flat"), weapon_id
 
@@ -306,3 +309,52 @@ def test_standard_agents_are_unaffected_by_sharp_support():
     _, zones = calc_damage(panel, 100, enemy, "avg")
     assert zones[2].value == pytest.approx(1.5)
     assert "锐暴" not in zones[2].detail
+
+
+# -- conditional W-engine passives -------------------------------------
+
+def test_stack_passive_scales_and_defaults_to_cap():
+    from zzzforge.panel import Panel, apply_wengine_talents
+
+    zero = Panel(); apply_wengine_talents(zero, "14104", 1, stacks=0)
+    full = Panel(); apply_wengine_talents(full, "14104", 1)          # default = cap
+    half = Panel(); apply_wengine_talents(half, "14104", 1, stacks=4)
+
+    assert zero.atk_pct == pytest.approx(0)
+    assert half.atk_pct == pytest.approx(0.035 * 4)
+    assert full.atk_pct == pytest.approx(0.035 * 8)
+
+
+def test_flag_gated_effect_needs_the_flag():
+    from zzzforge.panel import Panel, apply_wengine_talents
+
+    off = Panel(); apply_wengine_talents(off, "14110", 1)                 # 后场充能
+    assert off.ener_regen_base == pytest.approx(0)
+
+    on = Panel(); apply_wengine_talents(on, "14110", 1, flags=("offField",))
+    assert on.ener_regen_base == pytest.approx(0.6)
+
+
+def test_threshold_block_only_fires_at_its_stack_count():
+    from zzzforge.panel import Panel, apply_wengine_talents
+
+    low = Panel(); apply_wengine_talents(low, "14125", 1, stacks=14)   # 玉壶青冰 15 层才给全队增伤
+    high = Panel(); apply_wengine_talents(high, "14125", 1, stacks=15)
+    assert low.dmg_bonus == pytest.approx(0)
+    assert high.dmg_bonus == pytest.approx(0.20)
+
+
+def test_every_s_rank_engine_is_covered():
+    from zzzforge.panel import load_wengine_talents
+    import json, os
+
+    path = Path(__file__).resolve().parents[1] / "src" / "zzzforge" / "data" / "wengine-talents.json"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    assert doc["_schema"]["version"] == "2.0"
+    entries = doc["items"]
+    assert len(entries) >= 50, f"only {len(entries)} engines transcribed"
+    for weapon_id, entry in entries.items():
+        assert entry.get("effects") or entry.get("conditional"), weapon_id
+        for block in entry.get("conditional") or []:
+            for effect in block["effects"]:
+                assert len(effect["values"]) == 5, f"{weapon_id} {effect['stat']}"

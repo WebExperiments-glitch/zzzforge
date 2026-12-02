@@ -86,6 +86,10 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--flag", action="append", default=[],
                        help="assert a rule condition (repeatable), e.g. --flag skillCrit")
         p.add_argument("--stacks", type=int, default=1, help="stack count for stacking sets")
+        p.add_argument("--wengine-stacks", type=int, default=None,
+                       help="stack count for the passive; defaults to the engine's cap")
+        p.add_argument("--wengine-flag", action="append", default=[],
+                       help="declare a passive condition flag (repeatable), e.g. --wengine-flag offField")
         p.add_argument("--no-talents", action="store_true",
                        help="ignore the W-engine passive (unconditional part) — for auditing")
         p.add_argument("--no-core", action="store_true",
@@ -179,7 +183,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"error: {exc}", file=sys.stderr)
             return 2
         apply_wengine(panel, wengine, args.wengine_level, args.phase,
-                      talents=not args.no_talents)
+                      talents=not args.no_talents,
+                      flags=args.wengine_flag, stacks=args.wengine_stacks)
         name = f"{name} + {wengine.get('name')} (R{args.phase})"
 
     rules = dataset.disc_sets()

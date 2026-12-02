@@ -5,7 +5,7 @@
 给定配置，算出伤害，并把每一乘区摊开给你看。目标不是再做一个「伤害计算器」，而是做一层可以被校验、被脚本调用、被 AI agent 编排的**数值基础设施**。
 
 ```
-MIT License · SemVer 0.3.0-rc.1 · Python 3.10+ · Node 20+
+MIT License · SemVer 0.3.0-rc.2 · Python 3.10+ · Node 20+
 ```
 
 **在线试用**：<https://zzzforge.app.workbuddy.host/?sharecode=2WWXTIBKSS>

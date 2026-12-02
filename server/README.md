@@ -42,6 +42,6 @@ needs no credentials at all.
 
 ## Version
 
-Semantic Versioning: `0.3.0-rc.1`. See the root project README for the release policy.
+Semantic Versioning: `0.3.0-rc.2`. See the root project README for the release policy.
 
 MIT — see [LICENSE](LICENSE).

@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from zzzforge.constants import (
     ELEMENT_KEY, ELEMENT_ZH, ELEMENTAL_DMG_KEYS, SPECIALTY_KEY, SPECIALTY_ZH,
 )
-from zzzforge.damage import calc_damage
+from zzzforge.damage import calc_damage, scaling_for_specialty
 from zzzforge.dataset import Dataset
 from zzzforge.discs import FIXED_POINT_SETS, DiscContext, evaluate_set
 from zzzforge.panel import Panel, apply_wengine, character_panel
@@ -277,14 +277,18 @@ def damage_json(result: BuildResult, spec: BuildSpec, enemy: dict) -> dict:
     element_key = f"{element}_dmg_" if element and (element in ELEMENTAL_DMG_KEYS or element in ("frost", "lumiflux")) else None
     target = dict(enemy)
     target["res"] = resolve_element_res(enemy, element)
+    # 锋御 (Armorer) multiplies DEF, everyone else multiplies ATK.
+    scaling = scaling_for_specialty(result.specialty)
     final, zones = calc_damage(
         result.panel, float(spec.skill_mv), target, spec.crit_mode or "avg",
-        float(spec.extra_dmg_bonus or 0.0), element_key,
+        float(spec.extra_dmg_bonus or 0.0), element_key, scaling,
     )
     return {
         "enemy": {**target, "res_table": enemy.get("res") if isinstance(enemy.get("res"), dict) else None},
         "skill_mv": spec.skill_mv,
         "crit_mode": spec.crit_mode,
+        "scaling": scaling,
+        "scaled_stat": round(result.panel.defence if scaling == "def" else result.panel.atk, 1),
         "damage": round(final, 2),
         "zones": [{"name": z.name, "value": round(z.value, 6), "detail": z.detail} for z in zones],
     }

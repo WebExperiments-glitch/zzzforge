@@ -226,3 +226,31 @@ def test_every_transcribed_entry_has_five_refinement_values():
         for effect in entry["effects"]:
             assert len(effect["values"]) == 5, f"{weapon_id} {effect['stat']}"
             assert effect["unit"] in ("pct", "points", "flat"), weapon_id
+
+
+# -- damage scaling ----------------------------------------------------
+
+def test_armorer_scales_off_defence():
+    from zzzforge.damage import calc_damage, scaling_for_specialty
+    from zzzforge.panel import Panel
+
+    assert scaling_for_specialty("armorer") == "def"
+    assert scaling_for_specialty("attack") == "atk"
+    assert scaling_for_specialty(None) == "atk"
+
+    panel = Panel(char_base_atk=1000.0, def_base=400.0, crit=0.0, crit_dmg=0.0)
+    enemy = {"level": 60, "defence": 952.8, "res": 0.0, "stun": 1.0, "stunned": False}
+
+    on_atk, _ = calc_damage(panel, 100, enemy, "avg", 0.0, None, "atk")
+    on_def, zones = calc_damage(panel, 100, enemy, "avg", 0.0, None, "def")
+    assert on_atk == pytest.approx(on_def * 1000 / 400)
+    assert "DEF" in zones[0].detail
+
+
+def test_unknown_scaling_is_rejected():
+    from zzzforge.damage import calc_damage
+    from zzzforge.panel import Panel
+
+    with pytest.raises(ValueError):
+        calc_damage(Panel(), 100, {"level": 60, "defence": 1000, "res": 0, "stun": 1, "stunned": False},
+                    scaling="hp")

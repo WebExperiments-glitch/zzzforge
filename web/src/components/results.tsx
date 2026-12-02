@@ -57,6 +57,11 @@ export function DamageHero({ result, baseline, loading, error }: { result: CalcR
             {char && <><ElementIcon element={char.element} size={12} />{char.element_zh}<span className="text-ink-500">/</span><SpecialtyIcon specialty={char.specialty} size={12} />{char.specialty_zh}</>}
             <span className="text-ink-500">·</span><span>{t('期望伤害')}</span>
           </div>
+          {result?.scaling === 'def' && (
+            <div className="mt-2 inline-flex items-center gap-1.5 rounded border border-amber/30 bg-amber/[0.08] px-2 py-1 text-[10px] font-semibold text-amber">
+              锋御职业 · 倍率作用于防御力 {fmt(result.scaled_stat, 0)}
+            </div>
+          )}
           <div className="mt-2 flex items-baseline gap-3">
             <span className="display-num text-5xl font-bold text-ink-50 sm:text-6xl" style={{ textShadow: `0 0 32px ${color}55` }}>
               {loading ? <span className="inline-block h-12 w-48 animate-pulse rounded-lg bg-white/[0.06]" /> : error ? '—' : fmt(n, 0)}

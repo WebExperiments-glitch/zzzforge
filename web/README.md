@@ -36,6 +36,6 @@ route changes.
 
 ## Version
 
-Semantic Versioning: `0.3.0-rc.1`.
+Semantic Versioning: `0.3.0-rc.2`.
 
 MIT — see [LICENSE](LICENSE).

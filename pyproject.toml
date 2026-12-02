@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zzzforge"
-version = "0.3.0-rc.1"
+version = "0.3.0-rc.2"
 description = "Exact damage calculator and auditable zone breakdown for Zenless Zone Zero"
 readme = "README.md"
 requires-python = ">=3.10"

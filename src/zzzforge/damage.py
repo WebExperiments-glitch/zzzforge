@@ -81,6 +81,19 @@ def laceration_multiplier(crit: float, laceration: float) -> float:
     return (1 + min(cr, 1.0) * laceration) * (1 + max(cr - 1.0, 0.0) * laceration)
 
 
+SCALINGS = ("atk", "def")
+
+
+def scaling_for_specialty(specialty: str | None) -> str:
+    """Which stat a skill multiplier multiplies.
+
+    Armorer (锋御) agents scale off DEF instead of ATK — 挽昼's whole kit, and
+    克拉蕾's, is built that way. Treating them as ATK agents understates their
+    damage by a factor of roughly 1.5-2x, so this is not a cosmetic switch.
+    """
+    return "def" if specialty == "armorer" else "atk"
+
+
 def calc_damage(
     panel: Panel,
     skill_mv: float,
@@ -88,11 +101,16 @@ def calc_damage(
     crit_mode: str = "avg",
     extra_dmg_bonus: float = 0.0,
     element_key: str | None = None,
+    scaling: str = "atk",
 ) -> tuple[float, list[Zone]]:
     """Compute expected damage and the zone breakdown behind it.
 
     ``skill_mv`` is the skill multiplier in percent (2500 == 2500%).
+    ``scaling`` picks the stat it multiplies: ``"atk"`` for every normal agent,
+    ``"def"`` for 锋御 (Armorer).
     """
+    if scaling not in SCALINGS:
+        raise ValueError(f"scaling must be one of {SCALINGS}")
     if crit_mode not in CRIT_MODES:
         raise ValueError(f"crit_mode must be one of {CRIT_MODES}")
 
@@ -100,8 +118,10 @@ def calc_damage(
     if element_key:
         dmg_bonus += panel.extra.get(element_key, 0.0)
 
-    base = panel.atk * (skill_mv / 100.0)
-    zones = [Zone("base", base, f"{panel.atk:.1f} x {skill_mv:.0f}%")]
+    scaled_stat = panel.defence if scaling == "def" else panel.atk
+    base = scaled_stat * (skill_mv / 100.0)
+    zones = [Zone("base", base, f"{scaled_stat:.1f} x {skill_mv:.0f}%"
+                                 + (" (DEF)" if scaling == "def" else ""))]
     zones.append(Zone("damage_bonus", 1 + dmg_bonus, f"1 + {dmg_bonus * 100:.1f}%"))
 
     cm, crit_detail = crit_zone(panel.crit, panel.crit_dmg, crit_mode)

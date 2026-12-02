@@ -190,6 +190,9 @@ export interface CalcResult {
   enemy: EnemyInfo
   skill_mv: number
   crit_mode: CritMode
+  // 锋御 (Armorer) scales off DEF; everything else off ATK.
+  scaling: 'atk' | 'def'
+  scaled_stat: number
   damage: number
   zones: Zone[]
 }

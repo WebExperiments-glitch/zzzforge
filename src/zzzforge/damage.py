@@ -82,6 +82,9 @@ def laceration_multiplier(crit: float, laceration: float) -> float:
 
 
 SCALINGS = ("atk", "def")
+# Daze (失衡值) is a separate accumulation model from damage: the skill's
+# stun ratio multiplies IMPACT, not ATK/DEF, and enemy stagger resistances sit
+# on their own axis. Formula matches frzyc data/common/daze.ts.
 # Skill types that have their own damage-bonus bucket, e.g. 拂晓生花 gives
 # basic_dmg_ +15%. Without selecting one, those bonuses would never apply.
 SKILL_TYPES = ("basic", "dodge", "dash", "assist", "special", "ex",
@@ -183,3 +186,38 @@ def calc_damage(
     for zone in zones[1:]:
         multiplier *= zone.value
     return base * multiplier, zones
+
+
+def calc_daze(
+    panel: Panel,
+    stun_ratio: float,
+    enemy: dict,
+) -> tuple[float, list[Zone]]:
+    """Daze accumulated by one hit.
+
+    ``stun_ratio`` is the skill's 失衡倍率 in percent (dataset ``stun_ratio / 100``,
+    e.g. 1560 -> 15.6). Unlike damage this multiplies **Impact**, and enemy
+    stagger resistances are separate from damage resistance.
+
+        daze = ratio x impact x (1 + dazeInc) x (1 - dazeRes) x (1 + dazeTaken)
+
+    Enemy stagger *thresholds* are not in the dataset we ship, so this returns the
+    per-hit accumulation only — divide it into a threshold yourself to get a count.
+    """
+    ratio = stun_ratio / 100.0
+    base = ratio * panel.impact
+    zones = [Zone("base", base, f"{panel.impact:.1f} x {ratio * 100:.1f}% (Impact)")]
+
+    bonus = 1 + panel.daze_inc
+    zones.append(Zone("daze_bonus", bonus, f"1 + {panel.daze_inc * 100:.1f}%"))
+
+    res = 1 - float(enemy.get("daze_res", 0.0))
+    zones.append(Zone("daze_resistance", res, f"1 - {enemy.get('daze_res', 0.0) * 100:.0f}%"))
+
+    taken = 1 + float(enemy.get("daze_inc", 0.0)) - float(enemy.get("daze_red", 0.0))
+    zones.append(Zone("daze_taken", taken, f"1 + {enemy.get('daze_inc', 0.0) * 100:.0f}%"))
+
+    total = base
+    for zone in zones[1:]:
+        total *= zone.value
+    return total, zones

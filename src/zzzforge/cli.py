@@ -12,7 +12,7 @@ from .constants import (
     SPECIALTY_KEY, SPECIALTY_ZH,
 )
 from .damage import (CRIT_MODES, DAMAGE_TYPES, SCALINGS, SKILL_TYPES, calc_damage,
-                    scaling_for_specialty)
+                    calc_daze, scaling_for_specialty)
 from .dataset import Dataset, DatasetError, load_disc_sets, resolve_data_dir
 from .discs import DiscContext, evaluate_set
 from .panel import Panel, apply_wengine, character_panel
@@ -105,6 +105,8 @@ def build_parser() -> argparse.ArgumentParser:
                            help="stat the multiplier applies to; defaults to DEF for 锋御")
             p.add_argument("--damage-type", default=None, choices=list(DAMAGE_TYPES),
                            help="sharp = 锐化伤害, auto-detected for 锋御")
+            p.add_argument("--stun-ratio", type=float, default=None,
+                           help="失衡倍率 in percent; prints the daze accumulation too")
             p.add_argument("--skill-type", default=None, choices=list(SKILL_TYPES),
                            help="which skill the multiplier belongs to; unlocks its bonus bucket")
             p.add_argument("--dmg-bonus", type=float, default=0.0,
@@ -250,6 +252,9 @@ def main(argv: list[str] | None = None) -> int:
         print(render_panel(name, args.level, panel, element_display,
                            specialty_display, args.lang))
         print(render_damage(final, zones, f"{args.enemy}  {enemy['note']}", args.lang))
+        if args.stun_ratio is not None:
+            daze, daze_zones = calc_daze(panel, args.stun_ratio, enemy)
+            print(render_damage(daze, daze_zones, "失衡值 / daze", args.lang, "final_daze"))
         print()
     return 0
 

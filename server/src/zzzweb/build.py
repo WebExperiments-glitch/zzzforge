@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from zzzforge.constants import (
     ELEMENT_KEY, ELEMENT_ZH, ELEMENTAL_DMG_KEYS, SPECIALTY_KEY, SPECIALTY_ZH,
 )
-from zzzforge.damage import calc_damage, scaling_for_specialty
+from zzzforge.damage import calc_damage, calc_daze, scaling_for_specialty
 from zzzforge.dataset import Dataset
 from zzzforge.discs import FIXED_POINT_SETS, DiscContext, evaluate_set
 from zzzforge.panel import Panel, apply_wengine, character_panel
@@ -67,6 +67,7 @@ class BuildSpec:
     skill_ref: str | None = None
     core_bonus: bool = True
     skill_type: str | None = None
+    stun_ratio: float | None = None
 
 
 def resolve_enums(char: dict) -> tuple[str | None, str | None]:
@@ -287,7 +288,18 @@ def damage_json(result: BuildResult, spec: BuildSpec, enemy: dict) -> dict:
         float(spec.extra_dmg_bonus or 0.0), element_key, scaling, damage_type,
         spec.skill_type,
     )
+    daze_block = None
+    if spec.stun_ratio:
+        daze_value, daze_zones = calc_daze(result.panel, float(spec.stun_ratio), target)
+        daze_block = {
+            "stun_ratio": spec.stun_ratio,
+            "value": round(daze_value, 2),
+            "zones": [{"name": z.name, "value": round(z.value, 6), "detail": z.detail}
+                      for z in daze_zones],
+        }
+
     return {
+        "daze": daze_block,
         "enemy": {**target, "res_table": enemy.get("res") if isinstance(enemy.get("res"), dict) else None},
         "skill_mv": spec.skill_mv,
         "crit_mode": spec.crit_mode,

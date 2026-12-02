@@ -73,18 +73,22 @@ ELEMENTAL_DMG_KEYS: frozenset[str] = frozenset(
 ENEMY_PRESETS: dict[str, dict] = {
     "boss60": dict(
         level=60, defence=952.8, res=0.0, stun=1.5, stunned=True,
+        daze_res=0.0, daze_inc=0.0,
         note="Lv60 boss, no weakness, stunned",
     ),
     "boss60weak": dict(
         level=60, defence=952.8, res=-0.2, stun=1.5, stunned=True,
+        daze_res=0.0, daze_inc=0.0,
         note="Lv60 boss, -20% weakness, stunned",
     ),
     "boss60raw": dict(
         level=60, defence=952.8, res=0.0, stun=1.0, stunned=False,
+        daze_res=0.0, daze_inc=0.0,
         note="Lv60 boss, no weakness, not stunned",
     ),
     "mob60": dict(
         level=60, defence=600.0, res=0.0, stun=1.5, stunned=True,
+        daze_res=0.0, daze_inc=0.0,
         note="Lv60 mob, stunned",
     ),
 }

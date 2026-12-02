@@ -17,6 +17,8 @@ LABELS: dict[str, dict[str, str]] = {
         "base": "基础伤害区", "damage_bonus": "增伤区", "crit": "暴击区",
         "defence": "防御区", "resistance": "抗性区",
         "stun_vulnerability": "失衡易伤区", "sheer": "贯穿增伤区",
+        "daze_bonus": "失衡加成区", "daze_resistance": "失衡抗性区",
+        "daze_taken": "失衡易伤区", "final_daze": "单次失衡值",
         "base_atk": "基础攻击力", "atk_pct": "攻击力加成", "atk": "攻击力",
         "hp": "生命值", "def": "防御力", "crit_rate": "暴击率",
         "crit_dmg": "暴击伤害", "pen_rate": "穿透率", "pen": "穿透值",
@@ -29,6 +31,8 @@ LABELS: dict[str, dict[str, str]] = {
         "base": "base damage", "damage_bonus": "damage bonus", "crit": "crit",
         "defence": "defence", "resistance": "resistance",
         "stun_vulnerability": "stun vulnerability", "sheer": "sheer",
+        "daze_bonus": "daze bonus", "daze_resistance": "daze resistance",
+        "daze_taken": "daze taken", "final_daze": "daze per hit",
         "base_atk": "base ATK", "atk_pct": "ATK%", "atk": "ATK",
         "hp": "HP", "def": "DEF", "crit_rate": "CRIT rate",
         "crit_dmg": "CRIT DMG", "pen_rate": "PEN ratio", "pen": "PEN",
@@ -97,7 +101,8 @@ def render_panel(
     return "\n".join(out)
 
 
-def render_damage(final: float, zones: list[Zone], enemy_label: str, lang: str = "zh") -> str:
+def render_damage(final: float, zones: list[Zone], enemy_label: str, lang: str = "zh",
+                   final_label: str = "final") -> str:
     t = _t(lang)
     out = ["", f"{B}[{t('breakdown')}]{R} {DIM}{enemy_label}{R}", rule()]
     for index, zone in enumerate(zones):
@@ -107,5 +112,5 @@ def render_damage(final: float, zones: list[Zone], enemy_label: str, lang: str =
         else:
             out.append(f"  {name:<14}{YELLOW}x{zone.value:>12.4f}{R}   {DIM}{zone.detail}{R}")
     out.append(rule())
-    out.append(f"  {B}{t('final'):<14}{GREEN}{final:>13,.0f}{R}")
+    out.append(f"  {B}{t(final_label):<14}{GREEN}{final:>13,.0f}{R}")
     return "\n".join(out)

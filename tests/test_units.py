@@ -381,3 +381,38 @@ def test_skill_type_unlocks_its_bonus_bucket():
     assert basic == pytest.approx(no_skill * 1.15)
     assert ult == pytest.approx(no_skill)
     assert "basic" in [z.detail for z in zones if z.name == "damage_bonus"][0]
+
+
+# -- daze (失衡值) ------------------------------------------------------
+
+def test_daze_multiplies_impact_not_attack():
+    from zzzforge.damage import calc_daze
+    from zzzforge.panel import Panel
+
+    enemy = {"level": 60, "defence": 952.8, "res": 0.0, "stun": 1.0, "stunned": False}
+    panel = Panel(char_base_atk=1000.0, def_base=400.0)
+    panel.impact_base = 100.0
+
+    value, zones = calc_daze(panel, 15.6, enemy)
+    assert value == pytest.approx(15.6)          # 100 impact x 15.6%
+    assert "Impact" in zones[0].detail
+
+
+def test_daze_inc_from_set_and_enemy_resistance():
+    from zzzforge.damage import calc_daze
+    from zzzforge.dataset import load_disc_sets
+    from zzzforge.discs import DiscContext, evaluate_set
+    from zzzforge.panel import Panel
+
+    panel = Panel()
+    panel.impact_base = 100.0
+    evaluate_set(panel, "KingOfTheSummit", 2, load_disc_sets(), DiscContext())
+    assert panel.daze_inc == pytest.approx(0.06)
+
+    neutral = {"level": 60, "defence": 952.8, "res": 0.0, "stun": 1.0, "stunned": False}
+    resistant = {**neutral, "daze_res": 0.3}
+
+    plain, _ = calc_daze(panel, 100.0, neutral)
+    blocked, _ = calc_daze(panel, 100.0, resistant)
+    assert plain == pytest.approx(100 * 1.06)
+    assert blocked == pytest.approx(100 * 1.06 * 0.7)

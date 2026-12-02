@@ -67,7 +67,7 @@ doubleCrit (1 + L)²
 nonCrit    1
 ```
 
-### 3. 失衡值（未实现）
+### 3. 失衡值（已实现）
 
 `formula/src/data/common/daze.ts`
 
@@ -76,7 +76,8 @@ dazeBuildup = base × impact × (1 + dazeInc_ - dazeRed_)
                    × (1 - enemyDazeRes_) × (1 + enemyDazeInc_ - enemyDazeRed_)
 ```
 
-注意 **impact 是乘进失衡值里的**，不只是面板数字。要做「打几次失衡」就必须建这块。
+注意 **impact 是乘进失衡值里的**，不只是面板数字。已实现为 `calc_daze()`；
+敌人失衡**阈值**不在我们分发的数据里，所以只给单次累积值，除以阈值才是次数。
 
 ### 4. 异常伤害（未实现，缺倍率表）
 

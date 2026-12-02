@@ -82,6 +82,10 @@ def laceration_multiplier(crit: float, laceration: float) -> float:
 
 
 SCALINGS = ("atk", "def")
+# Skill types that have their own damage-bonus bucket, e.g. 拂晓生花 gives
+# basic_dmg_ +15%. Without selecting one, those bonuses would never apply.
+SKILL_TYPES = ("basic", "dodge", "dash", "assist", "special", "ex",
+               "chain", "ult", "followup")
 DAMAGE_TYPES = ("standard", "sharp")
 
 
@@ -104,6 +108,7 @@ def calc_damage(
     element_key: str | None = None,
     scaling: str = "atk",
     damage_type: str = "standard",
+    skill_type: str | None = None,
 ) -> tuple[float, list[Zone]]:
     """Compute expected damage and the zone breakdown behind it.
 
@@ -121,12 +126,18 @@ def calc_damage(
     dmg_bonus = panel.dmg_bonus + extra_dmg_bonus
     if element_key:
         dmg_bonus += panel.extra.get(element_key, 0.0)
+    # Skill-scoped bonus (普攻/冲刺/追加攻击…), e.g. 拂晓生花 2-piece.
+    if skill_type:
+        dmg_bonus += panel.extra.get(f"{skill_type}_dmg_", 0.0)
 
     scaled_stat = panel.defence if scaling == "def" else panel.atk
     base = scaled_stat * (skill_mv / 100.0)
     zones = [Zone("base", base, f"{scaled_stat:.1f} x {skill_mv:.0f}%"
                                  + (" (DEF)" if scaling == "def" else ""))]
-    zones.append(Zone("damage_bonus", 1 + dmg_bonus, f"1 + {dmg_bonus * 100:.1f}%"))
+    zone_note = f"1 + {dmg_bonus * 100:.1f}%"
+    if skill_type:
+        zone_note += f"（含{skill_type} +{panel.extra.get(f'{skill_type}_dmg_', 0.0) * 100:.1f}%）"
+    zones.append(Zone("damage_bonus", 1 + dmg_bonus, zone_note))
 
     # 锐化伤害 (Sharp DMG) rolls against its own crit stat, and crit rate above
     # 100% gets a second roll. Formula matches frzyc's laceration_mult_.

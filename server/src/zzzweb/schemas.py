@@ -61,6 +61,7 @@ class BuildIn(BaseModel):
     skill_level: int | None = None
     skill_ref: str | None = None
     core_bonus: bool = True
+    skill_type: str | None = Field(default=None, max_length=16)
 
     def to_spec(self) -> BuildSpec:
         return BuildSpec(
@@ -74,7 +75,7 @@ class BuildIn(BaseModel):
             skill_mv=self.skill_mv, crit_mode=self.crit_mode,
             extra_dmg_bonus=self.extra_dmg_bonus,
             skill_level=self.skill_level, skill_ref=self.skill_ref,
-            core_bonus=self.core_bonus,
+            core_bonus=self.core_bonus, skill_type=self.skill_type,
         )
 
 

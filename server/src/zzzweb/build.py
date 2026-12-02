@@ -66,6 +66,7 @@ class BuildSpec:
     skill_level: int | None = None
     skill_ref: str | None = None
     core_bonus: bool = True
+    skill_type: str | None = None
 
 
 def resolve_enums(char: dict) -> tuple[str | None, str | None]:
@@ -284,6 +285,7 @@ def damage_json(result: BuildResult, spec: BuildSpec, enemy: dict) -> dict:
     final, zones = calc_damage(
         result.panel, float(spec.skill_mv), target, spec.crit_mode or "avg",
         float(spec.extra_dmg_bonus or 0.0), element_key, scaling, damage_type,
+        spec.skill_type,
     )
     return {
         "enemy": {**target, "res_table": enemy.get("res") if isinstance(enemy.get("res"), dict) else None},
@@ -291,6 +293,7 @@ def damage_json(result: BuildResult, spec: BuildSpec, enemy: dict) -> dict:
         "crit_mode": spec.crit_mode,
         "scaling": scaling,
         "damage_type": damage_type,
+        "skill_type": spec.skill_type,
         "sharp_crit_dmg": round(result.panel.sharp_crit_dmg, 4),
         "scaled_stat": round(result.panel.defence if scaling == "def" else result.panel.atk, 1),
         "damage": round(final, 2),

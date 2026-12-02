@@ -358,3 +358,26 @@ def test_every_s_rank_engine_is_covered():
         for block in entry.get("conditional") or []:
             for effect in block["effects"]:
                 assert len(effect["values"]) == 5, f"{weapon_id} {effect['stat']}"
+
+
+# -- skill-scoped damage bonus -----------------------------------------
+
+def test_skill_type_unlocks_its_bonus_bucket():
+    """拂晓生花 2pc grants basic_dmg_ +15%; it must not apply to other skills."""
+    from zzzforge.damage import calc_damage
+    from zzzforge.dataset import load_disc_sets
+    from zzzforge.discs import DiscContext, evaluate_set
+    from zzzforge.panel import Panel
+
+    enemy = {"level": 60, "defence": 952.8, "res": 0.0, "stun": 1.0, "stunned": False}
+    panel = Panel(char_base_atk=1000.0, crit=0.0, crit_dmg=0.0)
+    evaluate_set(panel, "DawnsBloom", 2, load_disc_sets(), DiscContext())
+    assert panel.extra["basic_dmg_"] == pytest.approx(0.15)
+
+    no_skill, _ = calc_damage(panel, 100, enemy)
+    basic, zones = calc_damage(panel, 100, enemy, skill_type="basic")
+    ult, _ = calc_damage(panel, 100, enemy, skill_type="ult")
+
+    assert basic == pytest.approx(no_skill * 1.15)
+    assert ult == pytest.approx(no_skill)
+    assert "basic" in [z.detail for z in zones if z.name == "damage_bonus"][0]

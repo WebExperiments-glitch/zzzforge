@@ -11,7 +11,8 @@ from .constants import (
     ELEMENT_KEY, ELEMENT_ZH, ENEMY_PRESETS, ELEMENTAL_DMG_KEYS,
     SPECIALTY_KEY, SPECIALTY_ZH,
 )
-from .damage import CRIT_MODES, DAMAGE_TYPES, SCALINGS, calc_damage, scaling_for_specialty
+from .damage import (CRIT_MODES, DAMAGE_TYPES, SCALINGS, SKILL_TYPES, calc_damage,
+                    scaling_for_specialty)
 from .dataset import Dataset, DatasetError, load_disc_sets, resolve_data_dir
 from .discs import DiscContext, evaluate_set
 from .panel import Panel, apply_wengine, character_panel
@@ -104,6 +105,8 @@ def build_parser() -> argparse.ArgumentParser:
                            help="stat the multiplier applies to; defaults to DEF for 锋御")
             p.add_argument("--damage-type", default=None, choices=list(DAMAGE_TYPES),
                            help="sharp = 锐化伤害, auto-detected for 锋御")
+            p.add_argument("--skill-type", default=None, choices=list(SKILL_TYPES),
+                           help="which skill the multiplier belongs to; unlocks its bonus bucket")
             p.add_argument("--dmg-bonus", type=float, default=0.0,
                            help="extra damage bonus in percentage points")
 
@@ -223,7 +226,7 @@ def main(argv: list[str] | None = None) -> int:
     damage_type = args.damage_type or ("sharp" if panel.sharp_crit_dmg > 0 else "standard")
     final, zones = calc_damage(
         panel, args.skill, enemy, args.crit, args.dmg_bonus / 100.0, element_key,
-        scaling, damage_type,
+        scaling, damage_type, args.skill_type,
     )
 
     if args.json:
@@ -239,6 +242,7 @@ def main(argv: list[str] | None = None) -> int:
             "crit_mode": args.crit,
             "scaling": scaling,
             "damage_type": damage_type,
+            "skill_type": args.skill_type,
             "zones": [{"name": z.name, "value": round(z.value, 6), "detail": z.detail} for z in zones],
             "damage": round(final, 2),
         }, ensure_ascii=False, indent=2))

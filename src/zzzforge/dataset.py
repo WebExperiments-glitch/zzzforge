@@ -80,7 +80,8 @@ def load_disc_sets() -> dict[str, dict]:
         path = Path(__file__).parent / "data" / "disc-sets.json"
         with open(path, encoding="utf-8") as fh:
             doc = json.load(fh)
-        _DISC_SETS = {s["key"]: s for s in doc["sets"]}
+        from .validate import validate_disc_sets
+        _DISC_SETS = validate_disc_sets(doc, "disc-sets.json")
     return _DISC_SETS
 
 

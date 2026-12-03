@@ -499,3 +499,48 @@ def test_unknown_disc_set_is_a_validation_error_not_a_keyerror():
         evaluate_set(Panel(), "NoSuchSet", 2, load_disc_sets(), DiscContext())
     assert exc.value.field == "disc_set"
     assert "sets" in (exc.value.hint or "")
+
+
+# -- shipped data validation -------------------------------------------
+
+def test_disc_set_validation_names_the_offending_entry():
+    from zzzforge.dataset import DatasetError
+    from zzzforge.validate import validate_disc_sets
+
+    with pytest.raises(DatasetError) as exc:
+        validate_disc_sets({"sets": [{"id": 1, "set2": {}}]})
+    assert "missing key" in str(exc.value)
+
+    with pytest.raises(DatasetError) as exc:
+        validate_disc_sets({"sets": [{"key": "X", "id": 1, "set2": {
+            "conditions": [], "effects": [{"stat": "atk_", "value": 1, "unit": "wat"}]}}]})
+    assert "X" in str(exc.value) and "unit" in str(exc.value)
+
+
+def test_wengine_validation_requires_five_refinement_values():
+    from zzzforge.dataset import DatasetError
+    from zzzforge.validate import validate_wengine_talents
+
+    bad = {"items": {"1": {"name": "x", "conditional": [
+        {"when": "stacks", "effects": [{"stat": "atk_pct", "values": [1, 2], "unit": "pct"}]}]}}}
+    with pytest.raises(DatasetError) as exc:
+        validate_wengine_talents(bad)
+    assert "5 refinement values" in str(exc.value)
+
+
+def test_wengine_validation_rejects_unknown_condition_form():
+    from zzzforge.dataset import DatasetError
+    from zzzforge.validate import validate_wengine_talents
+
+    bad = {"items": {"1": {"name": "x", "conditional": [{"when": "whenever", "effects": []}]}}}
+    with pytest.raises(DatasetError) as exc:
+        validate_wengine_talents(bad)
+    assert "not a known form" in str(exc.value)
+
+
+def test_shipped_data_passes_its_own_validation():
+    from zzzforge.dataset import load_disc_sets
+    from zzzforge.panel import load_wengine_talents
+
+    assert len(load_disc_sets()) == 32
+    assert len(load_wengine_talents()) == 52

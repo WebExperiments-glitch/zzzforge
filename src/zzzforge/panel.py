@@ -322,7 +322,8 @@ def load_wengine_talents() -> dict[str, dict]:
     if _TALENTS is None:
         path = Path(__file__).parent / "data" / "wengine-talents.json"
         doc = json.loads(path.read_text(encoding="utf-8"))
-        _TALENTS = doc["items"]
+        from .validate import validate_wengine_talents
+        _TALENTS = validate_wengine_talents(doc, "wengine-talents.json")
     return _TALENTS
 
 

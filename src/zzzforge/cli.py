@@ -11,6 +11,7 @@ from .constants import (
     ELEMENT_KEY, ELEMENT_ZH, ENEMY_PRESETS, ELEMENTAL_DMG_KEYS,
     SPECIALTY_KEY, SPECIALTY_ZH,
 )
+from .armorer import EmberLedger, rotation_summary
 from .damage import (CRIT_MODES, DAMAGE_TYPES, SCALINGS, SKILL_TYPES, calc_anomaly,
                     calc_damage, calc_daze, scaling_for_specialty)
 from .dataset import Dataset, DatasetError, load_disc_sets, resolve_data_dir
@@ -121,6 +122,20 @@ def build_parser() -> argparse.ArgumentParser:
             p.add_argument("--anom-seconds", type=float, default=0.0,
                            help="seconds since the anomaly landed; decays disorder damage")
 
+    p = sub.add_parser("armorer", help="锋御资源循环账本（残痕/愿火/烬痕）")
+    p.add_argument("--maims", type=int, default=3, help="这一窗口队伍触发的毁伤次数")
+    p.add_argument("--key-dmg", type=float, default=0.0,
+                   help="聚锋/强化特殊技/终结技的实际伤害合计")
+    p.add_argument("--maim-dmg", type=float, default=0.0, help="毁伤伤害合计")
+    p.add_argument("--other-dmg", type=float, default=0.0, help="其他锐化伤害合计")
+    p.add_argument("--no-team-bonus", action="store_true",
+                   help="不计全队积攒 +35%")
+    p.add_argument("--no-entry-wishfire", action="store_true",
+                   help="不计进场自带的 120 点愿火")
+    p.add_argument("--followup-of", type=float, default=None,
+                   help="首次终结技的积攒量；会按 80% 追加一次再引爆")
+    p.add_argument("--json", action="store_true")
+
     for name, help_text in (
         ("chars", "list agents"),
         ("weapons", "list W-engines"),
@@ -159,6 +174,42 @@ def main(argv: list[str] | None = None) -> int:
         if needle:
             rows = [r for r in rows if needle in json.dumps(r, ensure_ascii=False).lower()]
         _emit_list(rows, args.json, "sets")
+        return 0
+
+    if args.cmd == "armorer":
+        result = rotation_summary(
+            maim_count=args.maims,
+            key_damage=args.key_dmg,
+            maim_damage=args.maim_dmg,
+            other_damage=args.other_dmg,
+            team_bonus=not args.no_team_bonus,
+            entry_wishfire=not args.no_entry_wishfire,
+        )
+        ledger = EmberLedger()
+        for kind, damage in (("key", args.key_dmg), ("maim", args.maim_dmg),
+                             ("other", args.other_dmg)):
+            if damage:
+                ledger.add(kind, damage, not args.no_team_bonus)
+        burst = ledger.burst(followup_of=args.followup_of)
+        result["burst"] = burst
+        if args.json:
+            print(json.dumps(result, ensure_ascii=False, indent=1))
+        else:
+            print()
+            print("  锋御资源账本")
+            print("  " + "-" * 62)
+            print(f"    残痕上限             {result['gash_max']} 层")
+            print(f"    本窗口毁伤           {result['maims']} 次（攒一次聚锋需 "
+                  f"{result['maims_for_one_window']} 次）")
+            print(f"    愿火                 {result['wishfire']} / {result['wishfire_max']}"
+                  f"（进场自带 {result['entry_wishfire']}）")
+            print(f"    可开「执旌·聚锋」     {result['gathering_blades']} 次")
+            print(f"    烬痕存量             {result['stored']:,.0f}")
+            print("  " + "-" * 62)
+            print(f"    烬灭（含 80% 追加）   {burst['burst']:,.0f}"
+                  f"  [追加 {burst['followup']:,.0f}]")
+            print(f"    {burst['note']}")
+            print()
         return 0
 
     try:

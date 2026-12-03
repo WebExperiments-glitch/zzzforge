@@ -603,3 +603,78 @@ def test_unknown_anomaly_element_is_rejected():
 
     with pytest.raises(ValidationError):
         calc_anomaly(Panel(), "fire", ANOM_ENEMY, 60, "nonsense")
+
+
+# -- 锋御 (Armorer) resource economy ------------------------------------
+
+def test_wishfire_economy_matches_the_in_game_text():
+    from zzzforge.armorer import (GATHERING_BLADES_ENTRY_WISHFIRE, WISHFIRE_COST,
+                                  WISHFIRE_MAX, gathering_blades_available, maims_for_one_window,
+                                  wishfire)
+
+    # 「每消除一层残痕，获得 40 点愿火，最多 160」
+    assert wishfire(1) == 40
+    assert wishfire(3) == 120
+    assert wishfire(4) == WISHFIRE_MAX
+    assert wishfire(99) == WISHFIRE_MAX
+    # 「消耗 120 点愿火发动执旌·聚锋」
+    assert maims_for_one_window() == WISHFIRE_COST // 40
+    assert gathering_blades_available(119) == 0
+    assert gathering_blades_available(WISHFIRE_COST) == 1
+    assert GATHERING_BLADES_ENTRY_WISHFIRE == 120
+
+
+def test_embermark_rates_are_per_skill_class():
+    from zzzforge.armorer import EMBERMARK_RATES, EmberLedger
+
+    ledger = EmberLedger()
+    ledger.add("key", 1000)
+    ledger.add("maim", 1000)
+    ledger.add("other", 1000)
+    assert ledger.stored == pytest.approx(
+        1000 * (EMBERMARK_RATES["key"] + EMBERMARK_RATES["maim"] + EMBERMARK_RATES["other"]))
+
+
+def test_team_bonus_multiplies_accumulation_by_1_35():
+    from zzzforge.armorer import EMBERMARK_TEAM_BONUS, EmberLedger
+
+    solo = EmberLedger(); solo.add("key", 10000, team_bonus=False)
+    team = EmberLedger(); team.add("key", 10000, team_bonus=True)
+    assert team.stored == pytest.approx(solo.stored * (1 + EMBERMARK_TEAM_BONUS))
+
+
+def test_emberburst_is_true_damage_with_the_80_percent_followup():
+    from zzzforge.armorer import EMBERMARK_FOLLOWUP_RATE, EmberLedger
+
+    ledger = EmberLedger()
+    ledger.add("key", 100000)
+    burst = ledger.burst(followup_of=60000)
+    assert burst["followup"] == pytest.approx(60000 * EMBERMARK_FOLLOWUP_RATE)
+    assert burst["burst"] == pytest.approx(ledger.stored + 60000 * EMBERMARK_FOLLOWUP_RATE)
+    assert "真实伤害" in burst["note"]
+
+
+def test_armorer_rejects_negative_inputs():
+    from zzzforge.armorer import EmberLedger, emberburst_damage, rotation_summary, wishfire
+    from zzzforge.errors import ValidationError
+
+    with pytest.raises(ValidationError):
+        wishfire(-1)
+    with pytest.raises(ValidationError):
+        emberburst_damage(-1)
+    with pytest.raises(ValidationError):
+        rotation_summary(-1)
+    with pytest.raises(ValidationError):
+        EmberLedger().add("nonsense", 1)
+
+
+def test_rotation_summary_is_consistent_between_pool_and_ledger():
+    from zzzforge.armorer import rotation_summary
+
+    r = rotation_summary(maim_count=4, key_damage=120000, maim_damage=18000,
+                         other_damage=60000, team_bonus=True, entry_wishfire=True)
+    assert r["wishfire"] == 160
+    assert r["gathering_blades"] == 1
+    # 0.6/0.4/0.3 rates, all scaled by the team bonus
+    expected = (120000 * 0.6 + 18000 * 0.4 + 60000 * 0.3) * 1.35
+    assert r["stored"] == pytest.approx(round(expected, 2))

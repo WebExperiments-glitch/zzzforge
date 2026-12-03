@@ -20,6 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from zzzforge import __version__
 from zzzforge.constants import ELEMENT_KEY, ELEMENT_ZH, SPECIALTY_KEY, SPECIALTY_ZH
 from zzzforge.dataset import Dataset, DatasetError
+from zzzforge.armorer import EMBERMARK_RATES, EmberLedger, rotation_summary
 from zzzforge.errors import ValidationError
 from zzzforge.panel import character_panel
 from .assets import AssetCache, basename, character_image
@@ -33,7 +34,7 @@ from .build import (
 from .discstats import tables as disc_tables
 from .enemies import EnemyCatalog, presets as enemy_presets
 from .optimizer import OptimizeSpec, optimize
-from .schemas import CalcIn, GachaProxyIn, OptimizeIn
+from .schemas import ArmorerIn, CalcIn, GachaProxyIn, OptimizeIn
 from .text import parse_rich, plain
 
 PACKAGE_DIR = Path(__file__).resolve().parent          # <project>/server/src/zzzweb
@@ -466,6 +467,29 @@ def create_app(data_dir: str | None = None, web_dist: str | None = None) -> Fast
             raise HTTPException(400, str(exc)) from exc
         except KeyError as exc:
             raise HTTPException(400, f"unknown key: {exc}") from exc
+
+    @app.post("/api/armorer")
+    def armorer(body: ArmorerIn) -> dict:
+        """锋御资源账本：愿火 -> 聚锋 -> 烬痕 -> 烬灭。"""
+        try:
+            summary = rotation_summary(
+                maim_count=body.maims,
+                key_damage=body.key_damage,
+                maim_damage=body.maim_damage,
+                other_damage=body.other_damage,
+                team_bonus=body.team_bonus,
+                entry_wishfire=body.entry_wishfire,
+            )
+            ledger = EmberLedger()
+            for kind, damage in (("key", body.key_damage), ("maim", body.maim_damage),
+                                 ("other", body.other_damage)):
+                if damage:
+                    ledger.add(kind, damage, body.team_bonus)
+            summary["burst"] = ledger.burst(followup_of=body.followup_of)
+            summary["rates"] = EMBERMARK_RATES
+            return summary
+        except ValidationError as exc:
+            raise HTTPException(422, str(exc)) from exc
 
     @app.post("/api/optimize")
     def optimize_builds(body: OptimizeIn) -> dict:

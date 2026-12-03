@@ -104,3 +104,15 @@ class GachaProxyIn(BaseModel):
     lang: str = "zh-cn"
     max_pages: int = Field(default=200, ge=1, le=2000)
     size: int = Field(default=20, ge=1, le=20)
+
+
+class ArmorerIn(BaseModel):
+    """锋御资源账本入参。毁伤次数同时决定愿火与烬痕里毁伤那一份。"""
+
+    maims: int = Field(default=3, ge=0, le=99)
+    key_damage: float = Field(default=0.0, ge=0)
+    maim_damage: float = Field(default=0.0, ge=0)
+    other_damage: float = Field(default=0.0, ge=0)
+    team_bonus: bool = True
+    entry_wishfire: bool = True
+    followup_of: float | None = Field(default=None, ge=0)

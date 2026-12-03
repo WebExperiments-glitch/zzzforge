@@ -142,3 +142,47 @@ def test_thumbnail_is_smaller_than_the_source(client):
     # A codex page renders 62 portraits; serving the 200-700 KB originals for
     # every card is what made first paint take seconds.
     assert len(thumb.content) < len(full.content) / 3
+
+
+# -- gacha analysis ----------------------------------------------------
+
+def test_gacha_pity_counts_from_the_previous_five_star():
+    from zzzweb.gacha_analysis import analyze
+
+    banners = [{"gacha_type": "2001", "items": [
+        {"name": "鲨鱼", "rarity": "5", "time": "2026-01-01 01:00:00"},
+        {"name": "A", "rarity": "3", "time": "2026-01-01 00:59:00"},
+        {"name": "B", "rarity": "4", "time": "2026-01-01 00:58:00"},
+        {"name": "安比", "rarity": "5", "time": "2026-01-01 00:57:00"},
+        {"name": "C", "rarity": "3", "time": "2026-01-01 00:56:00"},
+    ]}]
+    banner = analyze(banners)["banners"][0]
+
+    assert banner["total"] == 5
+    assert banner["five_star_count"] == 2
+    assert banner["four_star_count"] == 1
+    # Sorted ascending: 安比 lands on draw 2, 鲨鱼 3 draws later.
+    assert [f["pity"] for f in banner["five_stars"]] == [2, 3]
+    assert banner["best_pity"] == 2 and banner["worst_pity"] == 3
+    assert banner["current_pity"] == 0
+
+
+def test_gacha_current_pity_counts_draws_since_last_five_star():
+    from zzzweb.gacha_analysis import analyze
+
+    banners = [{"gacha_type": "3001", "items": [
+        {"name": "x", "rarity": "3", "time": f"2026-01-01 00:0{i}:00"} for i in range(3)
+    ]}]
+    banner = analyze(banners)["banners"][0]
+    assert banner["five_star_count"] == 0
+    assert banner["current_pity"] == 3
+    assert banner["pity_cap"] == 80
+    assert banner["pity_to_cap"] == 77
+
+
+def test_gacha_analysis_never_invents_a_soft_pity_curve():
+    from zzzweb.gacha_analysis import analyze
+
+    result = analyze([{"gacha_type": "2001", "items": []}])
+    assert "软保底" in result["note"]
+    assert result["banners"][0]["avg_pity"] is None

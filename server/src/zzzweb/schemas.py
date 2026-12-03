@@ -104,6 +104,7 @@ class GachaProxyIn(BaseModel):
     lang: str = "zh-cn"
     max_pages: int = Field(default=200, ge=1, le=2000)
     size: int = Field(default=20, ge=1, le=20)
+    analyze: bool = True
 
 
 class ArmorerIn(BaseModel):

@@ -23,6 +23,7 @@ from zzzforge.dataset import Dataset, DatasetError
 from zzzforge.armorer import EMBERMARK_RATES, EmberLedger, rotation_summary
 from zzzforge.errors import ValidationError
 from zzzforge.panel import character_panel
+from . import gacha_analysis
 from .assets import AssetCache, basename, character_image
 from .profile import fetch as profile_fetch, load_disc_store, normalise as profile_normalise
 from .official import OfficialError, fetch_roles as official_roles, full_profile as official_full
@@ -600,7 +601,11 @@ def create_app(data_dir: str | None = None, web_dist: str | None = None) -> Fast
     # --------------------------------------------------------------- gacha --
     @app.post("/api/gacha")
     def gacha(body: GachaProxyIn) -> dict:
-        return _gacha_fetch(body)
+        """抓取抽卡记录，并附上保底/间隔统计。"""
+        raw = _gacha_fetch(body)
+        if body.analyze:
+            raw["analysis"] = gacha_analysis.analyze(raw.get("banners") or [])
+        return raw
 
     # --------------------------------------------------------------- static --
     if ctx.web_dist is not None:

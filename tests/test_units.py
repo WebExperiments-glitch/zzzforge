@@ -743,3 +743,38 @@ def test_mcp_armorer_and_set_check():
     # A different 2-piece must read as a miss, not silently pass.
     wrong = mcp_srv.check_sets("安比", f"{four}:4,ThornedRose:2")
     assert wrong["matches_recommendation"] is False
+
+
+def test_mcp_advises_when_an_engine_has_unmodelled_parts():
+    """A lower number must never read as "worse" when a passive part is missing."""
+    from zzzforge import mcp_server as mcp_srv
+
+    out = mcp_srv.calc_damage("挽昼", 200, wengine="蜃炎梦火")
+    assert out["ok"]
+    assert out["wengine_unmodeled"], "signature engine has conditional parts we skip"
+    assert any("锐化" in item or "火伤" in item for item in out["wengine_unmodeled"])
+
+    plain = mcp_srv.calc_damage("挽昼", 200)
+    assert plain["wengine_unmodeled"] == []
+
+
+def test_mcp_skill_labels_carry_their_group():
+    from zzzforge import mcp_server as mcp_srv
+
+    detail = mcp_srv.get_agent("挽昼")
+    groups = {hit["group"] for hit in detail["skills"]}
+    assert groups <= {"basic", "dodge", "dash", "special", "ex", "chain", "ult",
+                      "assist", "followup", "counter"}
+    assert all(hit.get("group_zh") for hit in detail["skills"])
+    # The dataset repeats each number under a "失衡倍率" row; dedupe must hold.
+    keys = [(h["group"], h["mv"], h["stun"]) for h in detail["skills"]]
+    assert len(keys) == len(set(keys))
+
+
+def test_mcp_recommendation_returns_set_keys_not_ids():
+    from zzzforge import mcp_server as mcp_srv
+    from zzzforge.dataset import load_disc_sets
+
+    rec = mcp_srv.get_agent("挽昼")["recommended"]
+    assert rec["set4"] in load_disc_sets()
+    assert rec["set2"] in load_disc_sets()

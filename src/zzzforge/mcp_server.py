@@ -46,6 +46,13 @@ from .panel import apply_wengine, character_panel
 
 ELEMENTS = ("physical", "fire", "ice", "electric", "ether", "wind")
 
+# 招式组的中文名，用于给没有名字的命中项兜底
+SKILL_GROUP_ZH = {
+    "basic": "普通攻击", "dodge": "闪避", "dash": "冲刺攻击", "special": "特殊技",
+    "ex": "强化特殊技", "chain": "连携技", "ult": "终结技", "assist": "支援",
+    "followup": "追加攻击", "counter": "闪避反击",
+}
+
 server = MCPServer(
     name="zzzforge",
     instructions=(
@@ -114,10 +121,14 @@ def _collect_hits(node, name: str = "", out: list | None = None) -> list[dict]:
     if out is None:
         out = []
     if isinstance(node, dict):
-        label = node.get("name") or name
+        own = node.get("name")
+        label = own or name
         if node.get("damage_percentage"):
+            # "终结技：xxx · 一段伤害倍率" beats either part alone — the inner name
+            # says which hit, the outer one says which skill.
+            hit_name = f"{name} · {own}" if name and own and own != name else label
             out.append({
-                "name": label,
+                "name": hit_name,
                 "mv": round(node["damage_percentage"] / 100.0, 2),
                 "stun": round((node.get("stun_ratio") or 0) / 100.0, 2),
             })
@@ -153,6 +164,38 @@ def list_agents(query: str = "") -> dict:
         return _err(exc)
 
 
+def _skill_hits(char: dict) -> list[dict]:
+    """Label every hit with the skill it belongs to.
+
+    The dataset nests params inconsistently and the param objects carry no name,
+    so the label has to come from the enclosing skill entry — otherwise every hit
+    is called "伤害倍率" and an agent cannot tell a basic attack from an ultimate.
+    """
+
+    hits: list[dict] = []
+    for group, block in (char.get("skill") or {}).items():
+        for entry in (block or {}).get("description") or []:
+            label = entry.get("name") or SKILL_GROUP_ZH.get(group, group)
+            # Walk the whole entry, not entry["desc"] — that one is prose.
+            for hit in _collect_hits(entry, label, []):
+                hit["group"] = group
+                hit["group_zh"] = SKILL_GROUP_ZH.get(group, group)
+                hits.append(hit)
+
+    # The dataset repeats each number under a "失衡倍率" label alongside the
+    # "伤害倍率" one. Keep the damage row and drop the duplicate so an agent
+    # does not count the same hit twice.
+    seen: set[tuple] = set()
+    deduped: list[dict] = []
+    for hit in hits:
+        key = (hit.get("group"), hit.get("mv"), hit.get("stun"))
+        if key in seen:
+            continue
+        seen.add(key)
+        deduped.append(hit)
+    return deduped
+
+
 @server.tool()
 def get_agent(agent: str) -> dict:
     """查看一个代理人的完整信息：属性、职业、技能倍率、官方推荐配装。
@@ -165,8 +208,17 @@ def get_agent(agent: str) -> dict:
     try:
         ds = _ds()
         char = ds.character(agent)
-        skills = _collect_hits(char.get("skill") or {})
+        skills = _skill_hits(char)
         rec = char.get("fairy_recommend") or {}
+        rules_by_set = load_disc_sets()
+
+        def set_key(set_id):
+            if set_id is None:
+                return None
+            for key, rule in rules_by_set.items():
+                if str(rule.get("id")) == str(set_id):
+                    return key
+            return set_id
         raw_element = next(iter((char.get("element_type") or {}).values()), "")
         raw_specialty = next(iter((char.get("weapon_type") or {}).values()), "")
         return _ok(
@@ -178,8 +230,9 @@ def get_agent(agent: str) -> dict:
             skills=skills[:40],
             skill_count=len(skills),
             recommended={
-                "set4": rec.get("slot4"),
-                "set2": rec.get("slot2"),
+                # Keys, not raw ids — an agent can feed these straight into disc_sets.
+                "set4": set_key(rec.get("slot4")),
+                "set2": set_key(rec.get("slot2")),
                 "main4": rec.get("part4"),
                 "main5": rec.get("part5"),
                 "main6": rec.get("part6"),
@@ -198,15 +251,45 @@ def list_disc_sets(query: str = "") -> dict:
     """
     rules = load_disc_sets()
     needle = query.strip().lower()
-    rows = []
+    scored = []
     for key, rule in rules.items():
         name = rule.get("name") or ""
-        if needle and needle not in f"{key}{name}".lower():
+        haystack = f"{key}{name}".lower()
+        if needle and needle not in haystack:
             continue
-        rows.append({"key": key, "name": name,
-                     "fixed_point": key in {"BranchBladeSong", "KingOfTheSummit", "ThornedRose"}})
+        # Rank so an agent gets the obvious answer first: exact key, then a name
+        # starting with the query, then anything that merely contains it.
+        if needle == key.lower():
+            rank = 0
+        elif needle and name.lower().startswith(needle):
+            rank = 1
+        elif needle and name.lower().find(needle) >= 0:
+            rank = 2
+        else:
+            rank = 3
+        scored.append((rank, len(name), key, {
+            "key": key, "name": name,
+            "fixed_point": key in {"BranchBladeSong", "KingOfTheSummit", "ThornedRose"},
+        }))
+    scored.sort()
+    rows = [item[3] for item in scored]
     return _ok(count=len(rows), sets=rows)
 
+
+def _wengine_gaps(wengine: str | None) -> list[str]:
+    """List the passive parts of an equipped engine that this engine does not model."""
+    if not wengine:
+        return []
+    try:
+        from .panel import load_wengine_talents
+
+        weapon = _ds().weapon(wengine)
+        entry = load_wengine_talents().get(str(weapon.get("id")))
+        if not entry:
+            return [f"{weapon.get('name')}：该音擎被动尚未转录"]
+        return list(entry.get("unmodeled") or [])
+    except (DatasetError, ValidationError):
+        return []
 
 @server.tool()
 def calc_damage(
@@ -256,6 +339,10 @@ def calc_damage(
             skill_type=skill_type,
             enemy=enemy,
             sets=parsed,
+            # An agent comparing two W-engines will read the lower number as "worse".
+            # If the passive has parts this engine does not model, say so here —
+            # otherwise the conclusion is confidently wrong.
+            wengine_unmodeled=_wengine_gaps(wengine),
             panel={
                 "atk": round(panel.atk, 1),
                 "def": round(panel.defence, 1),

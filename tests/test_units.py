@@ -678,3 +678,68 @@ def test_rotation_summary_is_consistent_between_pool_and_ledger():
     # 0.6/0.4/0.3 rates, all scaled by the team bonus
     expected = (120000 * 0.6 + 18000 * 0.4 + 60000 * 0.3) * 1.35
     assert r["stored"] == pytest.approx(round(expected, 2))
+
+
+# -- MCP surface -------------------------------------------------------
+# The tools are the agent-facing API, so their contracts get the same scrutiny
+# as the engine: right numbers, and errors returned as data rather than raised.
+
+mcp = pytest.importorskip("mcp", reason="mcp extra not installed")
+
+
+def test_mcp_lists_and_resolves_agents():
+    from zzzforge import mcp_server as mcp_srv
+
+    out = mcp_srv.list_agents("安比")
+    assert out["ok"] and out["count"] >= 1
+    assert any(a["zh"] == "安比" for a in out["agents"])
+
+    detail = mcp_srv.get_agent("安比")
+    assert detail["ok"]
+    assert detail["element"] == "electric" and detail["specialty"] == "stun"
+    assert detail["skills"], "skill multipliers must be extracted"
+    assert all("mv" in hit for hit in detail["skills"])
+
+
+def test_mcp_damage_routes_armorer_to_def_and_sharp():
+    from zzzforge import mcp_server as mcp_srv
+
+    armorer = mcp_srv.calc_damage("挽昼", 100)
+    assert armorer["ok"]
+    assert armorer["scaling"] == "def" and armorer["damage_type"] == "sharp"
+
+    normal = mcp_srv.calc_damage("安比", 100)
+    assert normal["scaling"] == "atk" and normal["damage_type"] == "standard"
+    # 挽昼 100% MV on 441 DEF differs from 安比 on 659 ATK — guards against the
+    # two paths collapsing into one.
+    assert armorer["damage"] != normal["damage"]
+
+
+def test_mcp_returns_errors_as_data_not_exceptions():
+    from zzzforge import mcp_server as mcp_srv
+
+    bad_agent = mcp_srv.calc_damage("不存在的角色", 100)
+    assert bad_agent["ok"] is False and "error" in bad_agent
+
+    bad_set = mcp_srv.calc_damage("安比", 100, disc_sets="NoSuchSet:4")
+    assert bad_set["ok"] is False and bad_set.get("field")
+
+    bad_mv = mcp_srv.calc_damage("安比", -5)
+    assert bad_mv["ok"] is False and "hint" in bad_mv
+
+
+def test_mcp_armorer_and_set_check():
+    from zzzforge import mcp_server as mcp_srv
+
+    ledger = mcp_srv.armorer_ledger(maims=4, key_damage=120000)
+    assert ledger["ok"] and ledger["wishfire"] == 160
+
+    recommend = mcp_srv.check_sets("安比", "")
+    four, two = recommend["recommended_4"], recommend["recommended_2"]
+    checked = mcp_srv.check_sets("安比", f"{four}:4,{two}:2")
+    assert checked["ok"]
+    assert checked["matches_recommendation"] is True
+
+    # A different 2-piece must read as a miss, not silently pass.
+    wrong = mcp_srv.check_sets("安比", f"{four}:4,ThornedRose:2")
+    assert wrong["matches_recommendation"] is False

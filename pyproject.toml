@@ -33,9 +33,12 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "httpx2>=0.28"]
+# 只装 mcp 就能让 agent 调用引擎，不必装 web 层
+mcp = ["mcp>=2.0"]
 
 [project.scripts]
 zzzforge = "zzzforge.cli:main"
+zzzforge-mcp = "zzzforge.mcp_server:main"
 
 [project.urls]
 Homepage = "https://github.com/WebExperiments-glitch/zzzforge"

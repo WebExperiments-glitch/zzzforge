@@ -196,6 +196,56 @@ zzzforge --data-dir data/nanoka dmg \
 | `--crit avg\|crit\|nonCrit\|doubleCrit` | 暴击口径 |
 | `--json` | 机器可读输出 |
 
+## 给 AI 用：MCP 服务
+
+除了 CLI 和 HTTP，引擎还能作为 **MCP 服务**被 AI agent 直接调用——这是本项目
+一开始就想做的形态：agent 查数据、算数值、给解释，人只看结论。
+
+```bash
+pip install "zzzforge[mcp]"
+zzzforge-mcp                      # stdio 传输
+```
+
+接入任意支持 MCP 的客户端（Claude Desktop / WorkBuddy / Cursor 等），配置：
+
+```json
+{
+  "mcpServers": {
+    "zzzforge": {
+      "command": "zzzforge-mcp",
+      "env": { "ZZZFORGE_DATA": "/path/to/data/nanoka" }
+    }
+  }
+}
+```
+
+也可以直接 `python -m zzzforge.mcp_server`，省掉入口脚本。
+
+**8 个工具：**
+
+| 工具 | 作用 |
+|---|---|
+| `list_agents` | 按中/英文名或 id 检索代理人 |
+| `get_agent` | 属性、职业、全部技能倍率与失衡倍率、推荐配装 |
+| `list_disc_sets` | 32 套驱动盘键名 |
+| `calc_damage` | 直伤 + 乘区明细（锋御自动切防御力/锐化） |
+| `calc_anomaly` | 异常 / 紊乱伤害 |
+| `calc_daze` | 单次失衡值 |
+| `armorer_ledger` | 锋御资源账本（愿火/烬痕/烬灭） |
+| `check_sets` | 核对配装与推荐方案的偏差 |
+
+设计上做了三件事让 agent 好用：工具描述写清「什么时候用、参数怎么填」；
+返回结构小而稳（不把 65 个角色的全量数据甩回去）；**错误作为数据返回**
+（`{"ok": false, "error": ..., "hint": ...}`），agent 能据此自我修正而不用处理异常。
+
+典型的 agent 链路：
+
+```
+list_agents("挽昼") → get_agent("挽昼") → 取一个技能的 mv
+  → calc_damage("挽昼", 170.2, "蜃炎梦火", 1, "MonumentOfTheStar:4")
+  → 解释：倍率作用于防御力、锐暴 150%、缺哪一件套装
+```
+
 ## 数据政策
 
 **本仓库不含任何游戏数据。**

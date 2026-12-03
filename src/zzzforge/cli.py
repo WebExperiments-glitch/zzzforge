@@ -14,6 +14,7 @@ from .constants import (
 from .damage import (CRIT_MODES, DAMAGE_TYPES, SCALINGS, SKILL_TYPES, calc_damage,
                     calc_daze, scaling_for_specialty)
 from .dataset import Dataset, DatasetError, load_disc_sets, resolve_data_dir
+from .errors import ValidationError
 from .discs import DiscContext, evaluate_set
 from .panel import Panel, apply_wengine, character_panel
 from .render import render_damage, render_panel
@@ -260,4 +261,14 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":  # pragma: no cover
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except ValidationError as exc:
+        # Bad input is a user mistake, so print one line instead of a traceback.
+        print(f"error: {exc}", file=sys.stderr)
+        if exc.hint:
+            print(f"hint: {exc.hint}", file=sys.stderr)
+        raise SystemExit(2)
+    except DatasetError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        raise SystemExit(2)

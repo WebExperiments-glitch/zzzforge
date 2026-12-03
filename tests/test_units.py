@@ -416,3 +416,86 @@ def test_daze_inc_from_set_and_enemy_resistance():
     blocked, _ = calc_daze(panel, 100.0, resistant)
     assert plain == pytest.approx(100 * 1.06)
     assert blocked == pytest.approx(100 * 1.06 * 0.7)
+
+
+# -- input validation ---------------------------------------------------
+
+def test_error_hierarchy_separates_bad_input_from_bad_data():
+    from zzzforge.dataset import DatasetError
+    from zzzforge.errors import ValidationError, ZzzForgeError
+
+    assert issubclass(ValidationError, ValueError)
+    assert issubclass(ValidationError, ZzzForgeError)
+    assert issubclass(DatasetError, RuntimeError)
+    assert issubclass(DatasetError, ZzzForgeError)
+    # A caller must be able to tell "you asked for nonsense" from "we lack data".
+    assert not issubclass(ValidationError, DatasetError)
+
+
+@pytest.mark.parametrize("level", [-1, 0, 61, 1000, 1.5, True, "60"])
+def test_character_level_out_of_range_is_rejected(level):
+    from zzzforge.errors import ValidationError
+    from zzzforge.panel import character_panel
+
+    char = {"stats": {"hp": 10000, "atk": 10000, "def": 10000}, "level": {}}
+    with pytest.raises(ValidationError) as exc:
+        character_panel(char, level)
+    assert exc.value.field == "level"
+
+
+@pytest.mark.parametrize("refine", [0, 6, 99, -1])
+def test_refinement_out_of_range_is_rejected(refine):
+    from zzzforge.errors import ValidationError
+    from zzzforge.panel import Panel, apply_wengine
+
+    with pytest.raises(ValidationError) as exc:
+        apply_wengine(Panel(), {"id": "14109", "level": {}}, 60, refine)
+    assert exc.value.field == "refinement"
+
+
+@pytest.mark.parametrize("mv", [-1, -0.5, float("nan"), float("inf")])
+def test_non_finite_or_negative_multiplier_is_rejected(mv):
+    from zzzforge.damage import calc_damage
+    from zzzforge.errors import ValidationError
+    from zzzforge.panel import Panel
+
+    with pytest.raises(ValidationError) as exc:
+        calc_damage(Panel(), mv, {"level": 60, "defence": 952.8})
+    assert exc.value.field == "skill_mv"
+
+
+def test_enemy_missing_fields_names_what_is_missing():
+    from zzzforge.damage import calc_damage
+    from zzzforge.errors import ValidationError
+    from zzzforge.panel import Panel
+
+    with pytest.raises(ValidationError) as exc:
+        calc_damage(Panel(), 100, {})
+    assert exc.value.field == "enemy"
+    assert "level" in str(exc.value) and "defence" in str(exc.value)
+    assert exc.value.hint
+
+    with pytest.raises(ValidationError):
+        calc_damage(Panel(), 100, {"level": 60})
+
+
+def test_negative_stun_ratio_is_rejected():
+    from zzzforge.damage import calc_daze
+    from zzzforge.errors import ValidationError
+    from zzzforge.panel import Panel
+
+    with pytest.raises(ValidationError) as exc:
+        calc_daze(Panel(), -1, {"level": 60, "defence": 100})
+    assert exc.value.field == "stun_ratio"
+
+
+def test_unknown_disc_set_is_a_validation_error_not_a_keyerror():
+    from zzzforge.dataset import load_disc_sets
+    from zzzforge.discs import DiscContext, evaluate_set
+    from zzzforge.errors import ValidationError
+    from zzzforge.panel import Panel
+
+    with pytest.raises(ValidationError) as exc:
+        evaluate_set(Panel(), "NoSuchSet", 2, load_disc_sets(), DiscContext())
+    assert exc.value.field == "disc_set"
+    assert "sets" in (exc.value.hint or "")

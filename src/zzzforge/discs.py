@@ -20,12 +20,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from .errors import ValidationError
 from .panel import Panel
 
 # Sets whose 4-piece bonus depends on the wearer's own final panel.
 FIXED_POINT_SETS = frozenset({"BranchBladeSong", "KingOfTheSummit", "ThornedRose"})
-
-MAX_FIXED_POINT_PASSES = 6
 
 
 @dataclass
@@ -115,7 +114,8 @@ def evaluate_set(
     """
     src = rules.get(set_key)
     if src is None:
-        raise KeyError(f"unknown disc set key: {set_key}")
+        raise ValidationError("disc_set", f"未知套装键 {set_key!r}",
+                              "用 zzzforge sets 查看全部可用键")
     if count < 2:
         return []
 
@@ -128,7 +128,11 @@ def evaluate_set(
 
     applied: set[tuple[int, int]] = set()
     touched: list[str] = []
-    passes = MAX_FIXED_POINT_PASSES if set_key in FIXED_POINT_SETS else 1
+    total_effects = sum(len(block.get("effects", [])) for block in blocks)
+    # Every effect is applied at most once, so convergence cannot need more
+    # passes than there are effects (+1 to observe the stable pass). A fixed cap
+    # would silently drop effects for a set whose chain is longer than the cap.
+    passes = total_effects + 1 if set_key in FIXED_POINT_SETS else 1
 
     for _ in range(passes):
         progressed = False

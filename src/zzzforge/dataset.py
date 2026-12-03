@@ -31,8 +31,11 @@ from pathlib import Path
 KINDS = ("character", "weapon", "equipment", "bangboo", "monster")
 
 
-class DatasetError(RuntimeError):
-    """Raised when the dataset directory is missing or incomplete."""
+from .errors import ZzzForgeError
+
+
+class DatasetError(ZzzForgeError, RuntimeError):
+    """Raised when the shipped data cannot satisfy the request."""
 
 
 def resolve_data_dir(explicit: str | os.PathLike | None = None) -> Path:

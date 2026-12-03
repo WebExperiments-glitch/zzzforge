@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -19,6 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from zzzforge import __version__
 from zzzforge.constants import ELEMENT_KEY, ELEMENT_ZH, SPECIALTY_KEY, SPECIALTY_ZH
 from zzzforge.dataset import Dataset, DatasetError
+from zzzforge.errors import ValidationError
 from zzzforge.panel import character_panel
 from .assets import AssetCache, basename, character_image
 from .profile import fetch as profile_fetch, load_disc_store, normalise as profile_normalise
@@ -190,6 +192,15 @@ def create_app(data_dir: str | None = None, web_dist: str | None = None) -> Fast
     ctx = Context(root, Path(web_dist) if web_dist else Path(os.environ.get("ZZZFORGE_WEB_DIST", DEFAULT_WEB_DIST)))
 
     app = FastAPI(title="ZZZ Forge API", version=__version__, docs_url="/api/docs", openapi_url="/api/openapi.json")
+
+
+    @app.exception_handler(ValidationError)
+    async def _validation_error_handler(_request, exc: ValidationError):
+        """Bad input is the caller's problem, not a server fault: 422, not 500."""
+        return JSONResponse(
+            status_code=422,
+            content={"detail": str(exc), "field": exc.field, "hint": exc.hint},
+        )
     app.add_middleware(
         CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"],
     )

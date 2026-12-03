@@ -21,8 +21,11 @@ Defence and resistance follow frzyc/genshin-optimizer `data/common/dmg.ts`
 
 from __future__ import annotations
 
+import math
+
 from dataclasses import dataclass
 
+from .errors import ValidationError
 from .constants import DEF_LEVEL_FACTOR
 from .panel import Panel
 
@@ -81,6 +84,8 @@ def laceration_multiplier(crit: float, laceration: float) -> float:
     return (1 + min(cr, 1.0) * laceration) * (1 + max(cr - 1.0, 0.0) * laceration)
 
 
+ENEMY_REQUIRED = ("level", "defence")
+
 SCALINGS = ("atk", "def")
 # Daze (失衡值) is a separate accumulation model from damage: the skill's
 # stun ratio multiplies IMPACT, not ATK/DEF, and enemy stagger resistances sit
@@ -119,6 +124,22 @@ def calc_damage(
     ``scaling`` picks the stat it multiplies: ``"atk"`` for every normal agent,
     ``"def"`` for 锋御 (Armorer).
     """
+    if not isinstance(skill_mv, (int, float)) or not math.isfinite(skill_mv):
+        raise ValidationError("skill_mv", f"{skill_mv!r} 不是有限数值",
+                              "倍率应为非负的百分数，例如 328.6")
+    if skill_mv < 0:
+        raise ValidationError("skill_mv", f"{skill_mv} 为负数", "倍率不能为负")
+    missing = [key for key in ENEMY_REQUIRED if key not in enemy]
+    if missing:
+        raise ValidationError("enemy", f"缺少字段 {missing}",
+                              "用 ENEMY_PRESETS 里的预设，或至少提供 level 与 defence")
+    for key in ("level", "defence"):
+        value = enemy.get(key)
+        if not isinstance(value, (int, float)) or not math.isfinite(value):
+            raise ValidationError(f"enemy.{key}", f"{value!r} 不是有限数值")
+    if enemy.get("defence", 0) < 0:
+        raise ValidationError("enemy.defence", f"{enemy['defence']} 为负数", "防御力不能为负")
+
     if scaling not in SCALINGS:
         raise ValueError(f"scaling must be one of {SCALINGS}")
     if damage_type not in DAMAGE_TYPES:
@@ -204,6 +225,11 @@ def calc_daze(
     Enemy stagger *thresholds* are not in the dataset we ship, so this returns the
     per-hit accumulation only — divide it into a threshold yourself to get a count.
     """
+    if not isinstance(stun_ratio, (int, float)) or not math.isfinite(stun_ratio):
+        raise ValidationError("stun_ratio", f"{stun_ratio!r} 不是有限数值",
+                              "失衡倍率应为非负的百分数，例如 15.6")
+    if stun_ratio < 0:
+        raise ValidationError("stun_ratio", f"{stun_ratio} 为负数", "失衡倍率不能为负")
     ratio = stun_ratio / 100.0
     base = ratio * panel.impact
     zones = [Zone("base", base, f"{panel.impact:.1f} x {ratio * 100:.1f}% (Impact)")]

@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .constants import WENGINE_ASC_ATK, WENGINE_ASC_SECOND
+from .errors import ValidationError
 
 
 @dataclass
@@ -166,6 +167,23 @@ def _promotion_row(char: dict, level: int) -> dict:
     return rows[max(rows, key=int)]
 
 
+CHARACTER_LEVEL_RANGE = (1, 60)
+WENGINE_LEVEL_RANGE = (1, 60)
+REFINEMENT_RANGE = (1, 5)
+
+
+def _check_range(field: str, value, low: int, high: int, hint: str) -> int:
+    """Reject out-of-range integers instead of silently computing nonsense."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValidationError(field, f"{value!r} 不是整数", hint)
+    if value != int(value):
+        raise ValidationError(field, f"{value!r} 不是整数", hint)
+    value = int(value)
+    if not low <= value <= high:
+        raise ValidationError(field, f"{value} 超出范围 {low}-{high}", hint)
+    return value
+
+
 def character_panel(char: dict, level: int = 60, core: bool = True) -> Panel:
     """Build the bare panel for one agent at a given level.
 
@@ -173,6 +191,7 @@ def character_panel(char: dict, level: int = 60, core: bool = True) -> Panel:
     in-game agent screen reports. Pass ``core=False`` to get the unadorned
     growth numbers (584 rather than 659 for Anby at Lv60).
     """
+    level = _check_range("level", level, *CHARACTER_LEVEL_RANGE, "角色等级 1-60")
     stats = char["stats"]
     row = _promotion_row(char, level)
 
@@ -386,6 +405,14 @@ def apply_wengine(panel: Panel, wengine: dict, level: int = 60, refinement: int 
     ``refinement`` (1-5) scales both the secondary stat and the passive. Set
     ``talents=False`` to get the pre-passive behaviour (useful for comparing).
     """
+    level = _check_range("level", level, *WENGINE_LEVEL_RANGE, "音擎等级 1-60")
+    refinement = _check_range("refinement", refinement, *REFINEMENT_RANGE, "精炼 1-5")
+    if stacks is not None:
+        if isinstance(stacks, bool) or not isinstance(stacks, (int, float)) or stacks != int(stacks):
+            raise ValidationError("stacks", f"{stacks!r} 不是整数", "层数应为整数")
+        if stacks < 0:
+            raise ValidationError("stacks", f"{stacks} 为负数", "层数不能为负")
+
     levels = wengine.get("level") or {}
     rate = levels.get(str(level), {}).get("rate", levels.get("60", {}).get("rate", 94090))
     ascension = max(0, min(5, level // 10))

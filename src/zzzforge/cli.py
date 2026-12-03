@@ -11,8 +11,8 @@ from .constants import (
     ELEMENT_KEY, ELEMENT_ZH, ENEMY_PRESETS, ELEMENTAL_DMG_KEYS,
     SPECIALTY_KEY, SPECIALTY_ZH,
 )
-from .damage import (CRIT_MODES, DAMAGE_TYPES, SCALINGS, SKILL_TYPES, calc_damage,
-                    calc_daze, scaling_for_specialty)
+from .damage import (CRIT_MODES, DAMAGE_TYPES, SCALINGS, SKILL_TYPES, calc_anomaly,
+                    calc_damage, calc_daze, scaling_for_specialty)
 from .dataset import Dataset, DatasetError, load_disc_sets, resolve_data_dir
 from .errors import ValidationError
 from .discs import DiscContext, evaluate_set
@@ -112,6 +112,14 @@ def build_parser() -> argparse.ArgumentParser:
                            help="which skill the multiplier belongs to; unlocks its bonus bucket")
             p.add_argument("--dmg-bonus", type=float, default=0.0,
                            help="extra damage bonus in percentage points")
+            p.add_argument("--anomaly", default=None,
+                           choices=["physical", "fire", "ice", "electric", "ether", "wind"],
+                           help="also print attribute-anomaly damage for this element")
+            p.add_argument("--disorder", default=None,
+                           choices=["physical", "fire", "ice", "electric", "ether", "wind"],
+                           help="also print disorder (紊乱) damage for this element")
+            p.add_argument("--anom-seconds", type=float, default=0.0,
+                           help="seconds since the anomaly landed; decays disorder damage")
 
     for name, help_text in (
         ("chars", "list agents"),
@@ -256,6 +264,17 @@ def main(argv: list[str] | None = None) -> int:
         if args.stun_ratio is not None:
             daze, daze_zones = calc_daze(panel, args.stun_ratio, enemy)
             print(render_damage(daze, daze_zones, "失衡值 / daze", args.lang, "final_daze"))
+        for kind, element, label, final_key in (
+            ("anomaly", args.anomaly, "异常伤害 / anomaly", "final_anomaly"),
+            ("disorder", args.disorder, "紊乱伤害 / disorder", "final_disorder"),
+        ):
+            if not element:
+                continue
+            value, anom_zones = calc_anomaly(
+                panel, element, enemy, args.level, kind,
+                args.anom_seconds, args.dmg_bonus / 100.0,
+            )
+            print(render_damage(value, anom_zones, label, args.lang, final_key))
         print()
     return 0
 

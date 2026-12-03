@@ -544,3 +544,62 @@ def test_shipped_data_passes_its_own_validation():
 
     assert len(load_disc_sets()) == 32
     assert len(load_wengine_talents()) == 52
+
+
+# -- anomaly / disorder damage -----------------------------------------
+
+ANOM_ENEMY = {"level": 60, "defence": 0.0, "res": 0.0, "stun": 1.0, "stunned": False}
+
+
+def test_anomaly_uses_the_per_element_coefficient():
+    from zzzforge.damage import ANOMALY_MULTIPLIERS, calc_anomaly
+    from zzzforge.panel import Panel
+
+    panel = Panel(char_base_atk=1000.0)
+    # def=0 makes the defence zone 1.0, so only the coefficients differ.
+    for element, coef in ANOMALY_MULTIPLIERS.items():
+        value, zones = calc_anomaly(panel, element, ANOM_ENEMY, 60, "anomaly")
+        expected = coef * 1000 * (1 + (60 - 1) / 59)
+        assert value == pytest.approx(expected), element
+        assert zones[0].name == "base"
+
+
+def test_anomaly_proficiency_adds_one_percent_each():
+    from zzzforge.damage import calc_anomaly
+    from zzzforge.panel import Panel
+
+    bare = Panel(char_base_atk=1000.0)
+    buffed = Panel(char_base_atk=1000.0)
+    buffed.anom_prof_flat = 100.0          # +100 proficiency = +100%
+
+    base, _ = calc_anomaly(bare, "fire", ANOM_ENEMY, 60, "anomaly")
+    more, _ = calc_anomaly(buffed, "fire", ANOM_ENEMY, 60, "anomaly")
+    assert more == pytest.approx(base * 2.0)
+
+
+def test_disorder_decays_with_time():
+    from zzzforge.damage import calc_anomaly
+    from zzzforge.panel import Panel
+
+    panel = Panel(char_base_atk=1000.0)
+    fresh, zones = calc_anomaly(panel, "electric", ANOM_ENEMY, 60, "disorder", 0)
+    stale, _ = calc_anomaly(panel, "electric", ANOM_ENEMY, 60, "disorder", 10)
+
+    # electric disorder: (4.5 + 10 x 1.25) -> (4.5 + 0 x 1.25)
+    lvl = 1 + (60 - 1) / 59
+    assert fresh == pytest.approx((4.5 + 10 * 1.25) * 1000 * lvl)
+    assert stale == pytest.approx(4.5 * 1000 * lvl)
+    assert "4.5" in zones[0].detail
+
+
+def test_unknown_anomaly_element_is_rejected():
+    from zzzforge.damage import calc_anomaly
+    from zzzforge.errors import ValidationError
+    from zzzforge.panel import Panel
+
+    with pytest.raises(ValidationError) as exc:
+        calc_anomaly(Panel(), "lumiflux", ANOM_ENEMY, 60, "anomaly")
+    assert exc.value.field == "element"
+
+    with pytest.raises(ValidationError):
+        calc_anomaly(Panel(), "fire", ANOM_ENEMY, 60, "nonsense")

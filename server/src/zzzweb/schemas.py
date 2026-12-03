@@ -63,6 +63,9 @@ class BuildIn(BaseModel):
     core_bonus: bool = True
     skill_type: str | None = Field(default=None, max_length=16)
     stun_ratio: float | None = Field(default=None, ge=0)
+    anomaly_element: str | None = Field(default=None, max_length=16)
+    disorder_element: str | None = Field(default=None, max_length=16)
+    anom_seconds: float = Field(default=0.0, ge=0, le=30)
 
     def to_spec(self) -> BuildSpec:
         return BuildSpec(
@@ -77,7 +80,8 @@ class BuildIn(BaseModel):
             extra_dmg_bonus=self.extra_dmg_bonus,
             skill_level=self.skill_level, skill_ref=self.skill_ref,
             core_bonus=self.core_bonus, skill_type=self.skill_type,
-            stun_ratio=self.stun_ratio,
+            stun_ratio=self.stun_ratio, anomaly_element=self.anomaly_element,
+            disorder_element=self.disorder_element, anom_seconds=self.anom_seconds,
         )
 
 

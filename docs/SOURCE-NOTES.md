@@ -79,7 +79,7 @@ dazeBuildup = base × impact × (1 + dazeInc_ - dazeRed_)
 注意 **impact 是乘进失衡值里的**，不只是面板数字。已实现为 `calc_daze()`；
 敌人失衡**阈值**不在我们分发的数据里，所以只给单次累积值，除以阈值才是次数。
 
-### 4. 异常伤害（未实现，缺倍率表）
+### 4. 异常伤害（已实现）
 
 `formula/src/data/common/prep.ts`
 
@@ -92,7 +92,10 @@ anomalyDmg = (base × anom_base_mult_ + anom_flat_dmg)
            × (1 + (等级 - 1) / 59)
 ```
 
-公式是全的，**卡在 `anomalyDmgBase` 那张按元素/等级的倍率表**——那是数据，不在代码里。
+**倍率表找到了**：`data/char/util.ts` 的 `anomalyMultipliers`
+（`physical 7.13 / ice 5 / wind 12.5 / electric 1.25 / ether 0.625 / fire 0.5`）。
+已实现为 `calc_anomaly()`；紊乱另有 `disorderTimeMultipliers` 与 `(10 - 秒数)` 衰减项。
+仍未建模：能暴击的异常（`anom_crit_`）。
 
 ### 5. 异常积蓄（未实现）
 

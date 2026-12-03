@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from zzzforge.constants import (
     ELEMENT_KEY, ELEMENT_ZH, ELEMENTAL_DMG_KEYS, SPECIALTY_KEY, SPECIALTY_ZH,
 )
-from zzzforge.damage import calc_damage, calc_daze, scaling_for_specialty
+from zzzforge.damage import calc_anomaly, calc_damage, calc_daze, scaling_for_specialty
 from zzzforge.dataset import Dataset
 from zzzforge.discs import FIXED_POINT_SETS, DiscContext, evaluate_set
 from zzzforge.panel import Panel, apply_wengine, character_panel
@@ -68,6 +68,9 @@ class BuildSpec:
     core_bonus: bool = True
     skill_type: str | None = None
     stun_ratio: float | None = None
+    anomaly_element: str | None = None
+    disorder_element: str | None = None
+    anom_seconds: float = 0.0
 
 
 def resolve_enums(char: dict) -> tuple[str | None, str | None]:
@@ -298,8 +301,30 @@ def damage_json(result: BuildResult, spec: BuildSpec, enemy: dict) -> dict:
                       for z in daze_zones],
         }
 
+    anomaly_block = None
+    for kind, element_key_name in (("anomaly", "anomaly_element"),
+                                   ("disorder", "disorder_element")):
+        element_value = getattr(spec, element_key_name, None)
+        if not element_value:
+            continue
+        try:
+            value, anom_zones = calc_anomaly(
+                result.panel, element_value, target, int(spec.level), kind,
+                float(spec.anom_seconds or 0.0), float(spec.extra_dmg_bonus or 0.0),
+            )
+        except Exception:  # noqa: BLE001 - surfaced as null rather than a 500
+            continue
+        anomaly_block = anomaly_block or {}
+        anomaly_block[kind] = {
+            "element": element_value,
+            "value": round(value, 2),
+            "zones": [{"name": z.name, "value": round(z.value, 6), "detail": z.detail}
+                      for z in anom_zones],
+        }
+
     return {
         "daze": daze_block,
+        "anomaly": anomaly_block,
         "enemy": {**target, "res_table": enemy.get("res") if isinstance(enemy.get("res"), dict) else None},
         "skill_mv": spec.skill_mv,
         "crit_mode": spec.crit_mode,

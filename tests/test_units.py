@@ -778,3 +778,80 @@ def test_mcp_recommendation_returns_set_keys_not_ids():
     rec = mcp_srv.get_agent("挽昼")["recommended"]
     assert rec["set4"] in load_disc_sets()
     assert rec["set2"] in load_disc_sets()
+
+
+# -- ensemble simulation ------------------------------------------------
+
+SIM_ENEMY = {"level": 60, "defence": 0.0, "res": 0.0, "stun": 1.0, "stunned": False}
+SIM_HITS = [{"mv": 100.0, "count": 4}]
+
+
+def test_same_seed_reproduces_the_same_ensemble():
+    from zzzforge.panel import Panel
+    from zzzforge.sim import simulate_rotation
+
+    panel = Panel(char_base_atk=1000.0)
+    panel.crit = 0.5
+    a = simulate_rotation(panel, SIM_HITS, SIM_ENEMY, seed=42, target_error=0.005)
+    b = simulate_rotation(panel, SIM_HITS, SIM_ENEMY, seed=42, target_error=0.005)
+    assert a.runs == b.runs and a.mean == b.mean
+
+
+def test_different_seeds_stay_within_the_reported_error():
+    from zzzforge.panel import Panel
+    from zzzforge.sim import simulate_rotation
+
+    panel = Panel(char_base_atk=1000.0)
+    panel.crit = 0.5
+    a = simulate_rotation(panel, SIM_HITS, SIM_ENEMY, seed=1, target_error=0.002)
+    b = simulate_rotation(panel, SIM_HITS, SIM_ENEMY, seed=2, target_error=0.002)
+
+    # 两者的差应当落在合并误差量级内，而不是随意漂移
+    tolerance = 4 * max(a.rel_error, b.rel_error) * a.mean
+    assert abs(a.mean - b.mean) < tolerance
+
+
+def test_percentiles_are_ordered_and_straddle_the_median():
+    from zzzforge.panel import Panel
+    from zzzforge.sim import simulate_rotation
+
+    panel = Panel(char_base_atk=1000.0)
+    panel.crit = 0.6
+    e = simulate_rotation(panel, SIM_HITS, SIM_ENEMY, seed=42, target_error=0.002)
+    assert e.p10 <= e.p50 <= e.p90
+    assert e.p10 < e.p90, "暴击率 60% 时应能看到明显的离散度"
+
+
+def test_loose_target_stops_early_and_flags_convergence():
+    from zzzforge.panel import Panel
+    from zzzforge.sim import simulate_rotation
+
+    panel = Panel(char_base_atk=1000.0)
+    panel.crit = 0.5
+    e = simulate_rotation(panel, SIM_HITS, SIM_ENEMY, seed=42, target_error=0.02)
+    assert e.converged is True
+    assert e.runs < 5000
+
+
+def test_simulation_declares_what_it_cannot_model():
+    """缺的随机源必须出现在返回值里，不能只写在注释里。"""
+    from zzzforge.panel import Panel
+    from zzzforge.sim import MISSING_SOURCES, simulate_rotation
+
+    panel = Panel(char_base_atk=1000.0)
+    e = simulate_rotation(panel, SIM_HITS, SIM_ENEMY, seed=42, target_error=0.02)
+    assert e.missing == MISSING_SOURCES
+    assert "rotation_timing" in e.as_dict()["missing_sources"]
+
+
+def test_simulation_rejects_bad_input():
+    from zzzforge.errors import ValidationError
+    from zzzforge.panel import Panel
+    from zzzforge.sim import simulate_rotation
+
+    with pytest.raises(ValidationError):
+        simulate_rotation(Panel(), [], SIM_ENEMY)
+    with pytest.raises(ValidationError):
+        simulate_rotation(Panel(), [{"mv": 0}], SIM_ENEMY)
+    with pytest.raises(ValidationError):
+        simulate_rotation(Panel(), SIM_HITS, SIM_ENEMY, target_error=0)

@@ -10,6 +10,93 @@ import type { BuildIn } from '@/lib/types'
 
 interface Recent { id: string; character: string; name: string; image: string; damage: number; mv: number; time: string; build: BuildIn }
 
+/** Neon tag colour lifted from the reference layout: #D7FF3E on near-black. */
+const NEON = '#D7FF3E'
+
+interface Feature {
+  to: string
+  title: string
+  desc: string
+  tag: string
+  image?: string
+}
+
+function FeatureGrid({ items }: { items: Feature[] }) {
+  return (
+    <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+      {items.map((f) => (
+        <Link
+          key={f.to}
+          to={f.to}
+          className="group relative flex h-[126px] overflow-hidden rounded-xl bg-ink-900 ring-1 ring-white/[0.06] transition hover:ring-white/[0.16] sm:h-[152px]"
+        >
+          {f.image && (
+            <div className="relative w-[44%] shrink-0 overflow-hidden">
+              {/* 立绘出血到卡片左缘；放大并锚定头部，做成头肩特写而不是全身缩略 */}
+              <Asset
+                name={f.image}
+                alt=""
+                width={320}
+                className="h-full w-full origin-top scale-[1.65] object-cover object-[50%_6%] transition duration-500 group-hover:scale-[1.75]"
+                fallbackColor="transparent"
+              />
+              <div className="absolute inset-y-0 right-0 w-1/2 bg-gradient-to-r from-transparent to-ink-900" />
+            </div>
+          )}
+          <div className="flex min-w-0 flex-1 flex-col justify-center py-3 pl-2 pr-2 sm:py-4 sm:pl-3 sm:pr-4">
+            <h3 className="text-[16px] font-bold leading-tight tracking-tight text-ink-50 sm:text-[21px]">{f.title}</h3>
+            <p className="mt-1 line-clamp-2 text-[10px] leading-snug text-ink-400 sm:mt-1.5 sm:text-[12px]">{f.desc}</p>
+          </div>
+          <span
+            className="absolute right-2 top-2 rounded px-1.5 py-0.5 text-[9px] font-bold sm:right-2.5 sm:top-2.5 sm:rounded-md sm:px-2 sm:text-[10px]"
+            style={{ background: NEON, color: '#15150F' }}
+          >
+            {f.tag}
+          </span>
+        </Link>
+      ))}
+    </div>
+  )
+}
+
+/** Game matrix — the honest roadmap: ZZZ ships, the rest are planned. */
+function GameMatrix() {
+  const games = [
+    { name: '绝区零', note: '已支持', state: 'live' },
+    { name: '原神', note: '规划中', state: 'plan' },
+    { name: '崩坏：星穹铁道', note: '规划中', state: 'plan' },
+    { name: '星布谷地', note: '12-04 公测', state: 'new' },
+  ]
+  return (
+    <div>
+      <div className="mb-2.5 flex items-baseline justify-between">
+        <h2 className="font-display text-sm font-semibold tracking-wide text-ink-300">游戏矩阵</h2>
+        <span className="text-[11px] text-ink-500">同一套引擎与数据口径</span>
+      </div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {games.map((g) => (
+          <div
+            key={g.name}
+            className="relative overflow-hidden rounded-lg border border-white/[0.06] bg-ink-900/60 px-3 py-2.5"
+          >
+            <div className={g.state === 'live' ? 'text-[13px] font-semibold text-ink-50' : 'text-[13px] font-semibold text-ink-300'}>
+              {g.name}
+            </div>
+            <div className="mt-0.5 text-[10px]" style={{ color: g.state === 'live' ? NEON : g.state === 'new' ? '#FFB524' : '#6B6B73' }}>
+              {g.note}
+            </div>
+            {g.state !== 'live' && <div className="pointer-events-none absolute inset-0 bg-ink-950/25" />}
+          </div>
+        ))}
+      </div>
+      <p className="mt-2 text-[10px] leading-relaxed text-ink-500">
+        星布谷地是生活模拟，没有战斗数值——它能接的是图鉴与建造数据，不是伤害计算。其余两款按同一套乘区引擎移植。
+      </p>
+    </div>
+  )
+}
+
+
 /** Giant diagonal wordmark used as background texture — the official page's
  *  signature move: identity from typography instead of artwork. */
 function Wordmark() {
@@ -50,6 +137,23 @@ export function HomePage() {
   }, [characters])
 
   const counts = meta?.counts ?? {}
+
+  // 卡片立绘：四个 S 级，顺序固定，换数据也不会跳
+  const faces = useMemo(
+    () => characters
+      .filter((c) => (c.rarity ?? 0) >= 4 && c.image && c.id !== face?.id)
+      .sort((a, b) => String(a.id).localeCompare(String(b.id)))
+      .slice(0, 4),
+    [characters, face],
+  )
+
+  const features: Feature[] = [
+    { to: '/calc', title: '伤害计算', desc: '每一个数字都能追到出处', tag: '八乘区', image: faces[0]?.image },
+    { to: '/optimize', title: '驱动盘优化', desc: '在库存里筛出真正能用的', tag: '最优解', image: faces[1]?.image },
+    { to: '/codex', title: '角色图鉴', desc: '技能倍率与推荐配装', tag: '全收录', image: faces[2]?.image },
+    { to: '/gacha', title: '抽卡记录', desc: '保底进度与五星时间线', tag: '欧非', image: faces[3]?.image },
+  ]
+
   const openUid = () => {
     const value = uid.trim()
     navigate(value ? `/profile?uid=${encodeURIComponent(value)}` : '/profile')
@@ -126,6 +230,15 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* ── features: the four doors ──────────────────────────── */}
+      <section className="mx-auto max-w-6xl px-6">
+        <div className="mb-3 flex items-baseline justify-between">
+          <h2 className="font-display text-sm font-semibold tracking-wide text-ink-300">能做什么</h2>
+          <span className="text-[11px] text-ink-500">点进去就是结果，不用先读文档</span>
+        </div>
+        <FeatureGrid items={features} />
+      </section>
+
       {/* ── recent: quiet, one line each ──────────────────────── */}
       <section className="mx-auto max-w-6xl px-6">
         <div className="mb-3 flex items-baseline justify-between">
@@ -174,6 +287,11 @@ export function HomePage() {
             </Link>
           ))}
         </div>
+      </section>
+
+      {/* ── game matrix ───────────────────────────────────────── */}
+      <section className="mx-auto max-w-6xl px-6">
+        <GameMatrix />
       </section>
 
       {/* ── footer line ──────────────────────────────────────── */}

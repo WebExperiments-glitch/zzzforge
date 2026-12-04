@@ -1,6 +1,6 @@
 import type {
   BangbooDetail, BangbooSummary, BuildIn, CalcResult, CharacterDetail, CharacterSummary, DiscSet,
-  EnemyPreset, GachaResponse, Meta, MonsterSummary, OptimizeResult, OptimizeResultItem, DiscIn, WeaponDetail, WeaponSummary,
+  EnemyPreset, GachaAnalysis, GachaItem, GachaResponse, Meta, MonsterSummary, OptimizeResult, OptimizeResultItem, DiscIn, WeaponDetail, WeaponSummary,
 } from './types'
 
 let base = ''
@@ -53,6 +53,8 @@ export const api = {
   optimize: (body: { build: BuildIn; target_sets: string[]; locked: Record<string, string>; top_n: number; per_slot: number; inventory: DiscIn[] }) =>
     post<OptimizeResult>('/api/optimize', body),
   gacha: (url: string) => post<GachaResponse>('/api/gacha', { url }),
+  gachaAnalyze: (banners: Record<string, GachaItem[]>) =>
+    post<GachaAnalysis>('/api/gacha/analyze', { banners }),
   profile: (uid: string, refresh = false) =>
     req<PlayerProfile>(`/api/profile/${encodeURIComponent(uid)}${refresh ? '?refresh=true' : ''}`),
   loginQr: () => post<{ ticket: string; url: string; qr: string; expires_in: number }>('/api/login/qr', {}),

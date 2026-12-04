@@ -186,3 +186,85 @@ def test_gacha_analysis_never_invents_a_soft_pity_curve():
     result = analyze([{"gacha_type": "2001", "items": []}])
     assert "软保底" in result["note"]
     assert result["banners"][0]["avg_pity"] is None
+
+
+# -- gacha: 歪 / UP ----------------------------------------------------
+
+def _banner(*rows):
+    return [{"gacha_type": "2001", "items": [
+        {"name": n, "rarity": r, "time": t, "item_type": it} for n, r, t, it in rows
+    ]}]
+
+
+def test_standard_pool_decides_wai_versus_up():
+    from zzzweb.gacha_analysis import analyze
+
+    rows = _banner(
+        ("猫又", "5", "2026-01-01 00:01:00", "代理人"),
+        ("雨果", "5", "2026-01-01 00:02:00", "代理人"),
+    )
+    stars = analyze(rows)["banners"][0]["five_stars"]
+    assert stars[0]["standard"] is True      # 常驻 -> 歪
+    assert stars[1]["standard"] is False     # 限定 -> UP
+
+
+def test_standard_name_matching_ignores_brackets():
+    """「11号」 in the record must match the pool entry 11号."""
+    from zzzweb.gacha_analysis import analyze
+
+    rows = _banner(("「11号」", "5", "2026-01-01 00:01:00", "代理人"))
+    assert analyze(rows)["banners"][0]["five_stars"][0]["standard"] is True
+
+
+def test_up_rate_and_cost_per_up():
+    from zzzweb.gacha_analysis import analyze
+
+    rows = _banner(
+        ("猫又", "5", "2026-01-01 00:01:00", "代理人"),       # 歪
+        ("雨果", "5", "2026-01-01 00:02:00", "代理人"),       # UP
+        ("A", "3", "2026-01-01 00:03:00", "音擎"),
+        ("A", "3", "2026-01-01 00:04:00", "音擎"),
+    )
+    banner = analyze(rows)["banners"][0]
+    assert banner["limited_count"] == 1 and banner["standard_count"] == 1
+    assert banner["up_rate"] == pytest.approx(0.5)
+    # 4 draws total, 1 limited -> 4.0 per UP
+    assert banner["draws_per_up"] == pytest.approx(4.0)
+
+
+def test_streaks_count_only_decidable_pulls():
+    from zzzweb.gacha_analysis import analyze
+
+    rows = _banner(
+        ("猫又", "5", "2026-01-01 00:01:00", "代理人"),   # 歪 1
+        ("猫又", "5", "2026-01-01 00:02:00", "代理人"),   # 歪 2
+        ("雨果", "5", "2026-01-01 00:03:00", "代理人"),   # UP 1
+        ("雨果", "5", "2026-01-01 00:04:00", "代理人"),   # UP 2
+        ("雨果", "5", "2026-01-01 00:05:00", "代理人"),   # UP 3
+    )
+    banner = analyze(rows)["banners"][0]
+    assert banner["streak_miss"] == 2
+    assert banner["streak_up"] == 3
+
+
+def test_permanent_banner_has_no_wai_concept():
+    from zzzweb.gacha_analysis import analyze
+
+    rows = [{"gacha_type": "1001", "items": [
+        {"name": "猫又", "rarity": "5", "time": "2026-01-01 00:01:00", "item_type": "代理人"},
+    ]}]
+    banner = analyze(rows)["banners"][0]
+    assert banner["five_stars"][0]["standard"] is None
+    assert banner["up_rate"] is None
+    assert banner["limited_count"] is None
+
+
+def test_analyze_endpoint_accepts_local_records(client):
+    body = {"banners": {"2001": [
+        {"name": "猫又", "rarity": "5", "time": "2026-01-01 00:01:00", "item_type": "代理人"},
+        {"name": "雨果", "rarity": "5", "time": "2026-01-01 00:02:00", "item_type": "代理人"},
+    ]}}
+    res = client.post("/api/gacha/analyze", json=body)
+    assert res.status_code == 200
+    banner = res.json()["banners"][0]
+    assert banner["up_rate"] == pytest.approx(0.5)

@@ -117,3 +117,9 @@ class ArmorerIn(BaseModel):
     team_bonus: bool = True
     entry_wishfire: bool = True
     followup_of: float | None = Field(default=None, ge=0)
+
+
+class GachaAnalyzeIn(BaseModel):
+    """已合并到本地的抽卡记录，按频段分组。只做统计，不触网。"""
+
+    banners: dict[str, list[dict]] = Field(default_factory=dict)

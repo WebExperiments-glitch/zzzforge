@@ -35,7 +35,7 @@ from .build import (
 from .discstats import tables as disc_tables
 from .enemies import EnemyCatalog, presets as enemy_presets
 from .optimizer import OptimizeSpec, optimize
-from .schemas import ArmorerIn, CalcIn, GachaProxyIn, OptimizeIn
+from .schemas import ArmorerIn, CalcIn, GachaAnalyzeIn, GachaProxyIn, OptimizeIn
 from .text import parse_rich, plain
 
 PACKAGE_DIR = Path(__file__).resolve().parent          # <project>/server/src/zzzweb
@@ -611,6 +611,17 @@ def create_app(data_dir: str | None = None, web_dist: str | None = None) -> Fast
         if body.analyze:
             raw["analysis"] = gacha_analysis.analyze(raw.get("banners") or [])
         return raw
+
+    @app.post("/api/gacha/analyze")
+    def gacha_analyze(body: GachaAnalyzeIn) -> dict:
+        """对「已合并到本地」的记录做统计。
+
+        统计口径只在服务端实现一次：页面把合并后的记录整包发过来，
+        不在前端重写一遍歪/UP 与保底逻辑，避免两边算出不同的数。
+        """
+        banners = [{"gacha_type": key, "items": items}
+                   for key, items in (body.banners or {}).items()]
+        return gacha_analysis.analyze(banners)
 
     # --------------------------------------------------------------- static --
     if ctx.web_dist is not None:

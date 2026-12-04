@@ -6,29 +6,11 @@ import { useApp } from '@/lib/appContext'
 import { api } from '@/lib/api'
 import { STORAGE_KEYS, copyText, download, usePersistentState } from '@/lib/store'
 import { fmt, shortDate } from '@/lib/format'
-import type { GachaItem } from '@/lib/types'
+import type { GachaAnalysis, GachaItem } from '@/lib/types'
 import { cn } from '@/lib/cn'
 
 type Store = { banners: Record<string, GachaItem[]>; fetchedAt: string | null; endpoint: string | null }
 const EMPTY: Store = { banners: {}, fetchedAt: null, endpoint: null }
-
-interface Pity { name: string; pity: number; time: string; item_type: string }
-// 与 server/src/zzzweb/gacha_analysis.py 同一套口径。这里保留本地计算，是因为
-// 导入的 JSON 与历史 localStorage 里没有服务端 analysis，离线也得能看。
-// 唯一容易漂移的「保底上限」已改为由 /api/meta 下发，两边不再各写一份。
-function analyse(items: GachaItem[]) {
-  const asc = [...items].sort((a, b) => a.time.localeCompare(b.time) || a.id.localeCompare(b.id))
-  let counter = 0
-  const pities: Pity[] = []
-  let four = 0
-  for (const it of asc) {
-    counter++
-    if (it.rarity === '5' || it.rarity === '5★') { pities.push({ name: it.name, pity: counter, time: it.time, item_type: it.item_type }); counter = 0 }
-    else if (it.rarity === '4' || it.rarity === '4★') four++
-  }
-  const avg = pities.length ? pities.reduce((s, p) => s + p.pity, 0) / pities.length : 0
-  return { total: asc.length, five: pities.length, four, pities, current: counter, avg, max: pities.length ? Math.max(...pities.map((p) => p.pity)) : 0, min: pities.length ? Math.min(...pities.map((p) => p.pity)) : 0 }
-}
 
 export function GachaPage() {
   const { t, meta } = useApp()
@@ -41,7 +23,17 @@ export function GachaPage() {
   const [showHelp, setShowHelp] = useState(false)
   const types = meta?.gacha.types ?? [{ type: 2001, name: '独家频段', key: 'exclusive', pity: 90 }, { type: 3001, name: '音擎频段', key: 'wengine', pity: 80 }, { type: 5001, name: '邦布频段', key: 'bangboo', pity: 80 }, { type: 1001, name: '常驻频段', key: 'standard', pity: 90 }]
   const items = store.banners[tab] ?? []
-  const a = useMemo(() => analyse(items), [items])
+  // 统计口径只在服务端实现一次；这里只发「已合并的记录」，拿回结果渲染。
+  const [analysis, setAnalysis] = useState<GachaAnalysis | null>(null)
+  useEffect(() => {
+    if (!Object.keys(store.banners).length) { setAnalysis(null); return }
+    let alive = true
+    api.gachaAnalyze(store.banners)
+      .then((r) => { if (alive) setAnalysis(r) })
+      .catch(() => { if (alive) setAnalysis(null) })
+    return () => { alive = false }
+  }, [store.banners])
+  const a = analysis?.banners.find((b) => b.gacha_type === tab) ?? null
   // 保底上限由 /api/meta 下发，前端不再各写一份 90/80，避免与后端漂移
   const cap = types.find((x) => String(x.type) === tab)?.pity ?? 90
   const totalAll = Object.values(store.banners).reduce((s, x) => s + x.length, 0)
@@ -99,24 +91,36 @@ export function GachaPage() {
       ) : (
         <>
           <Tabs value={tab} onChange={setTab} items={types.filter((x) => store.banners[String(x.type)]?.length).map((x) => ({ value: String(x.type), label: x.name, count: store.banners[String(x.type)].length }))} />
-          <div className="grid gap-4 md:grid-cols-4">
-            <Stat label={t('总抽数')} value={fmt(a.total)} size="lg" />
-            <Stat label={t('五星')} value={a.five} sub={t('四星') + ' ' + a.four} size="lg" color="#FFB524" />
-            <Stat label="平均五星抽数" value={a.avg ? a.avg.toFixed(1) : '—'} sub={`最少 ${a.min || '—'} · 最多 ${a.max || '—'}`} size="lg" color="#5CC8FF" />
-            <Stat label="当前已垫" value={a.current} sub={`距硬保底 ${Math.max(0, cap - a.current)} 抽`} size="lg" color="#FF7A1A" />
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+            <Stat label={t('总抽数')} value={fmt(a?.total ?? 0)} size="lg" />
+            <Stat label={t('五星')} value={a?.five_star_count ?? 0} sub={t('四星') + ' ' + (a?.four_star_count ?? 0)} size="lg" color="#FFB524" />
+            <Stat label="平均五星抽数" value={a?.avg_pity ? a.avg_pity.toFixed(1) : '—'} sub={`最少 ${a?.best_pity ?? '—'} · 最多 ${a?.worst_pity ?? '—'}`} size="lg" color="#5CC8FF" />
+            <Stat label="当前已垫" value={a?.current_pity ?? 0} sub={`距硬保底 ${Math.max(0, cap - (a?.current_pity ?? 0))} 抽`} size="lg" color="#FF7A1A" />
           </div>
+
+          {/* 歪 / UP：只有限定频段能判定，常驻与邦布不显示 */}
+          {a?.up_rate != null && (
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+              <Stat label="不歪率" value={`${(a.up_rate * 100).toFixed(1)}%`}
+                    sub={`限定 ${a.limited_count ?? 0} · 常驻 ${a.standard_count ?? 0}`} size="lg" color="#5EE6A8" />
+              <Stat label="每个 UP 需要" value={a.draws_per_up ? a.draws_per_up.toFixed(1) : '—'}
+                    sub="含歪掉的那些抽" size="lg" color="#FFB524" />
+              <Stat label="最长连 UP" value={a.streak_up ?? 0} sub="只统计限定池" size="lg" color="#5CC8FF" />
+              <Stat label="最长连歪" value={a.streak_miss ?? 0} sub="只统计限定池" size="lg" color="#FF7A1A" />
+            </div>
+          )}
 
           <Card className="p-4">
             <div className="mb-2 flex items-baseline justify-between">
               <span className="text-sm text-ink-100">保底进度</span>
-              <span className="font-mono text-xs text-ink-400">{a.current} / {cap}</span>
+              <span className="font-mono text-xs text-ink-400">{a?.current_pity ?? 0} / {cap}</span>
             </div>
             <div className="h-2.5 overflow-hidden rounded-full bg-white/[0.06]">
               <div
                 className="h-full rounded-full transition-all"
                 style={{
-                  width: `${Math.min(100, (a.current / cap) * 100)}%`,
-                  background: a.current >= cap * 0.85 ? '#FF7A1A' : a.current >= cap * 0.6 ? '#FFB524' : '#5CC8FF',
+                  width: `${Math.min(100, ((a?.current_pity ?? 0) / cap) * 100)}%`,
+                  background: (a?.current_pity ?? 0) >= cap * 0.85 ? '#FF7A1A' : (a?.current_pity ?? 0) >= cap * 0.6 ? '#FFB524' : '#5CC8FF',
                 }}
               />
             </div>
@@ -126,11 +130,11 @@ export function GachaPage() {
           </Card>
           <div className="grid gap-4 lg:grid-cols-5">
             <Card className="lg:col-span-3">
-              <CardHeader title="五星保底分布" sub={`每个柱代表一次五星出货所用抽数 · 平均 ${a.avg.toFixed(1)}`} />
+              <CardHeader title="五星保底分布" sub={`每个柱代表一次五星出货所用抽数 · 平均 ${a?.avg_pity?.toFixed(1) ?? '—'}`} />
               <div className="p-4 pt-3">
-                {a.pities.length === 0 ? <Empty title="尚无五星" /> : (
+                {(a?.five_stars.length ?? 0) === 0 ? <Empty title="尚无五星" /> : (
                   <div className="flex h-44 items-end gap-1">
-                    {a.pities.slice(-40).map((p, i) => (
+                    {(a?.five_stars ?? []).slice(-40).map((p, i) => (
                       <div key={i} className="group relative flex-1 rounded-t-sm transition-all hover:opacity-100" style={{ height: `${Math.min(100, (p.pity / cap) * 100)}%`, background: p.pity < 10 ? '#5EE6A8' : p.pity < cap * 0.82 ? '#5CC8FF' : '#FFB524', opacity: 0.85 }} title={`${p.name} · ${p.pity} 抽`}>
                         <div className="pointer-events-none absolute -top-14 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-white/10 bg-ink-800 px-2 py-1 text-[10px] text-ink-50 group-hover:block">{p.name}<br />{p.pity} 抽 · {shortDate(p.time)}</div>
                       </div>
@@ -144,10 +148,21 @@ export function GachaPage() {
             <Card className="lg:col-span-2">
               <CardHeader title={t('最近五星')} right={<TrendingDown size={14} className="text-ink-400" />} />
               <div className="divide-y divide-white/[0.06]">
-                {[...a.pities].reverse().slice(0, 12).map((p, i) => (
+                {[...(a?.five_stars ?? [])].reverse().slice(0, 12).map((p, i) => (
                   <div key={i} className="flex items-center gap-3 px-4 py-2.5">
                     <span className={cn('grid h-7 w-7 place-items-center rounded-md text-[10px] font-bold', p.item_type === '代理人' ? 'bg-amber/15 text-amber' : 'bg-purple-500/15 text-purple-300')}>{p.item_type.slice(0, 1)}</span>
-                    <div className="min-w-0 flex-1"><div className="truncate text-sm text-ink-50">{p.name}</div><div className="text-[10px] text-ink-400">{p.item_type} · {shortDate(p.time)}</div></div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className="truncate text-sm text-ink-50">{p.name}</span>
+                        {p.standard === true && (
+                          <span className="shrink-0 rounded bg-ink-700 px-1 py-px text-[9px] font-bold text-ink-300">歪</span>
+                        )}
+                        {p.standard === false && (
+                          <span className="shrink-0 rounded px-1 py-px text-[9px] font-bold" style={{ background: '#D7FF3E', color: '#15150F' }}>UP</span>
+                        )}
+                      </div>
+                      <div className="text-[10px] text-ink-400">{p.item_type} · {shortDate(p.time)}</div>
+                    </div>
                     <span className="font-mono text-xs text-ink-100">{p.pity} 抽</span>
                   </div>
                 ))}
@@ -155,7 +170,7 @@ export function GachaPage() {
             </Card>
           </div>
           <Card>
-            <CardHeader title="最近记录" sub={`${t('总抽数')} ${a.total}`} />
+            <CardHeader title="最近记录" sub={`${t('总抽数')} ${a?.total ?? 0}`} />
             <div className="grid grid-cols-4 gap-1.5 p-4 pt-3 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10">
               {items.slice(0, 60).map((it) => (
                 <div key={it.id} className={cn('rounded-lg border px-1.5 py-2 text-center', it.rarity === '5' || it.rarity === '5★' ? 'border-amber/50 bg-amber/10' : it.rarity === '4' || it.rarity === '4★' ? 'border-purple-400/40 bg-purple-500/10' : 'border-white/[0.06] bg-ink-950/40')}>

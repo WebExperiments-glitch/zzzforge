@@ -248,4 +248,28 @@ export interface GachaItem {
   rarity: string; time: string; id: string
 }
 
+export interface GachaFiveStar {
+  name: string; time: string; pity: number; index: number
+  item_type: string
+  /** true = 歪到常驻，false = 中的当期，null = 该频段没有歪/UP 概念 */
+  standard: boolean | null
+}
+
+export interface GachaBannerStats {
+  gacha_type: string; name: string
+  total: number; five_star_count: number; four_star_count: number; three_star_count: number
+  rate_5: number
+  pity_cap: number | null; current_pity: number; pity_to_cap: number | null
+  avg_pity: number | null; best_pity: number | null; worst_pity: number | null
+  limited_count: number | null; standard_count: number | null
+  up_rate: number | null; draws_per_up: number | null
+  streak_up: number | null; streak_miss: number | null
+  five_stars: GachaFiveStar[]
+}
+
+export interface GachaAnalysis {
+  banners: GachaBannerStats[]
+  total: number; five_star_total: number; overall_rate_5: number; note: string
+}
+
 export interface GachaResponse { endpoint: string; banners: { gacha_type: number; count: number; items: GachaItem[] }[] }

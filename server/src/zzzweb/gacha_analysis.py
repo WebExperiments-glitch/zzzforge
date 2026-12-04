@@ -25,6 +25,36 @@ PITY_ALIAS = {"2": "2001", "3": "3001", "5": "5001",
 
 BANNER_ZH = {"2001": "角色频段", "3001": "音擎频段", "5001": "邦布频段", "1001": "常驻频段"}
 
+#: 常驻 S 级代理人（萌娘百科「调频」条目：格莉丝、丽娜、珂蕾妲、猫又、「11号」、莱卡恩）
+#: 数据集里没有卡池归属字段，只能人工维护。这张表很稳定，新增常驻时改这里即可。
+STANDARD_AGENTS = {
+    "格莉丝", "丽娜", "珂蕾妲", "猫又", "11号", "「11号」", "莱卡恩",
+}
+#: 常驻 S 级音擎
+STANDARD_WENGINES = {
+    "啜泣摇篮", "嵌合编译器", "拘缚者", "燃狱齿轮", "硫磺石", "钢铁肉垫",
+}
+#: 只有这两个频段存在「歪 / UP」，常驻频段与邦布频段没有这个概念
+LIMITED_BANNERS = {"2001": STANDARD_AGENTS, "3001": STANDARD_WENGINES}
+
+
+def _norm(name) -> str:
+    """名字归一：去掉书名号与空白，避免「11号」与 11号 对不上。"""
+    text = str(name or "")
+    for ch in "「」『』 \u3000":
+        text = text.replace(ch, "")
+    return text
+
+
+def is_standard(item: dict, gacha_type: str) -> bool | None:
+    """这只五星是不是常驻。非限定频段返回 None（没有歪的概念）。"""
+    pool = LIMITED_BANNERS.get(gacha_type)
+    if pool is None:
+        return None
+    name = _norm(item.get("name"))
+    return any(_norm(x) == name for x in pool)
+
+
 
 def _canon(gacha_type) -> str:
     key = str(gacha_type)
@@ -43,6 +73,26 @@ class BannerStats:
     def as_dict(self) -> dict:
         gaps = [item["pity"] for item in self.five_star]
         current = self.total - (self.five_star[-1]["index"] + 1) if self.five_star else self.total
+
+        limited = [f for f in self.five_star if f.get("standard") is False]
+        missed = [f for f in self.five_star if f.get("standard") is True]
+        decided = len(limited) + len(missed)   # 只有能判定歪/UP 的才算分母
+
+        # 连 UP / 连歪：只看能判定的那些，遇到无概念的频段整段跳过
+        best_up = best_miss = cur_up = cur_miss = 0
+        for item in self.five_star:
+            if item.get("standard") is None:
+                cur_up = cur_miss = 0
+                continue
+            if item["standard"]:
+                cur_miss += 1
+                cur_up = 0
+                best_miss = max(best_miss, cur_miss)
+            else:
+                cur_up += 1
+                cur_miss = 0
+                best_up = max(best_up, cur_up)
+
         return {
             "gacha_type": self.gacha_type,
             "name": BANNER_ZH.get(self.gacha_type, self.gacha_type),
@@ -57,6 +107,13 @@ class BannerStats:
             "avg_pity": round(sum(gaps) / len(gaps), 1) if gaps else None,
             "best_pity": min(gaps) if gaps else None,
             "worst_pity": max(gaps) if gaps else None,
+            # 歪 / UP
+            "limited_count": len(limited) if decided else None,
+            "standard_count": len(missed) if decided else None,
+            "up_rate": round(len(limited) / decided, 4) if decided else None,
+            "draws_per_up": round(self.total / len(limited), 1) if limited else None,
+            "streak_up": best_up if decided else None,
+            "streak_miss": best_miss if decided else None,
             "five_stars": self.five_star,
         }
 
@@ -89,8 +146,9 @@ def analyze(banners: list[dict]) -> dict:
                     "time": item.get("time"),
                     "pity": since_last,
                     "index": index,
-                    # 记录里不区分「歪了」，只给名字与时间；是否 UP 需要频段信息
                     "item_type": item.get("item_type"),
+                    # True = 歪了常驻, False = 中的当期, None = 该频段没有歪/UP 概念
+                    "standard": is_standard(item, gtype),
                 })
                 since_last = 0
             elif rarity == "4":

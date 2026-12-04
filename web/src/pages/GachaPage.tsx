@@ -13,6 +13,9 @@ type Store = { banners: Record<string, GachaItem[]>; fetchedAt: string | null; e
 const EMPTY: Store = { banners: {}, fetchedAt: null, endpoint: null }
 
 interface Pity { name: string; pity: number; time: string; item_type: string }
+// 与 server/src/zzzweb/gacha_analysis.py 同一套口径。这里保留本地计算，是因为
+// 导入的 JSON 与历史 localStorage 里没有服务端 analysis，离线也得能看。
+// 唯一容易漂移的「保底上限」已改为由 /api/meta 下发，两边不再各写一份。
 function analyse(items: GachaItem[]) {
   const asc = [...items].sort((a, b) => a.time.localeCompare(b.time) || a.id.localeCompare(b.id))
   let counter = 0
@@ -36,9 +39,11 @@ export function GachaPage() {
   const [notice, setNotice] = useState<string | null>(null)
   const [tab, setTab] = useState('2001')
   const [showHelp, setShowHelp] = useState(false)
-  const types = meta?.gacha.types ?? [{ type: 2001, name: '独家频段', key: 'exclusive' }, { type: 3001, name: '音擎频段', key: 'wengine' }, { type: 5001, name: '邦布频段', key: 'bangboo' }, { type: 1001, name: '常驻频段', key: 'standard' }]
+  const types = meta?.gacha.types ?? [{ type: 2001, name: '独家频段', key: 'exclusive', pity: 90 }, { type: 3001, name: '音擎频段', key: 'wengine', pity: 80 }, { type: 5001, name: '邦布频段', key: 'bangboo', pity: 80 }, { type: 1001, name: '常驻频段', key: 'standard', pity: 90 }]
   const items = store.banners[tab] ?? []
   const a = useMemo(() => analyse(items), [items])
+  // 保底上限由 /api/meta 下发，前端不再各写一份 90/80，避免与后端漂移
+  const cap = types.find((x) => String(x.type) === tab)?.pity ?? 90
   const totalAll = Object.values(store.banners).reduce((s, x) => s + x.length, 0)
 
   useEffect(() => { if (!store.banners[tab] && Object.keys(store.banners).length) setTab(Object.keys(store.banners)[0]) }, [store.banners, tab])
@@ -98,8 +103,27 @@ export function GachaPage() {
             <Stat label={t('总抽数')} value={fmt(a.total)} size="lg" />
             <Stat label={t('五星')} value={a.five} sub={t('四星') + ' ' + a.four} size="lg" color="#FFB524" />
             <Stat label="平均五星抽数" value={a.avg ? a.avg.toFixed(1) : '—'} sub={`最少 ${a.min || '—'} · 最多 ${a.max || '—'}`} size="lg" color="#5CC8FF" />
-            <Stat label="当前已垫" value={a.current} sub="距保底 90" size="lg" color="#FF7A1A" />
+            <Stat label="当前已垫" value={a.current} sub={`距硬保底 ${Math.max(0, cap - a.current)} 抽`} size="lg" color="#FF7A1A" />
           </div>
+
+          <Card className="p-4">
+            <div className="mb-2 flex items-baseline justify-between">
+              <span className="text-sm text-ink-100">保底进度</span>
+              <span className="font-mono text-xs text-ink-400">{a.current} / {cap}</span>
+            </div>
+            <div className="h-2.5 overflow-hidden rounded-full bg-white/[0.06]">
+              <div
+                className="h-full rounded-full transition-all"
+                style={{
+                  width: `${Math.min(100, (a.current / cap) * 100)}%`,
+                  background: a.current >= cap * 0.85 ? '#FF7A1A' : a.current >= cap * 0.6 ? '#FFB524' : '#5CC8FF',
+                }}
+              />
+            </div>
+            <p className="mt-2 text-[10px] leading-relaxed text-ink-400">
+              只显示硬保底（角色 90 / 音擎与邦布 80）。软保底曲线没有官方数据，社区拟合值各家不一，所以不在这里画。
+            </p>
+          </Card>
           <div className="grid gap-4 lg:grid-cols-5">
             <Card className="lg:col-span-3">
               <CardHeader title="五星保底分布" sub={`每个柱代表一次五星出货所用抽数 · 平均 ${a.avg.toFixed(1)}`} />
@@ -107,14 +131,14 @@ export function GachaPage() {
                 {a.pities.length === 0 ? <Empty title="尚无五星" /> : (
                   <div className="flex h-44 items-end gap-1">
                     {a.pities.slice(-40).map((p, i) => (
-                      <div key={i} className="group relative flex-1 rounded-t-sm transition-all hover:opacity-100" style={{ height: `${(p.pity / 90) * 100}%`, background: p.pity < 10 ? '#5EE6A8' : p.pity < 74 ? '#5CC8FF' : '#FFB524', opacity: 0.85 }} title={`${p.name} · ${p.pity} 抽`}>
+                      <div key={i} className="group relative flex-1 rounded-t-sm transition-all hover:opacity-100" style={{ height: `${Math.min(100, (p.pity / cap) * 100)}%`, background: p.pity < 10 ? '#5EE6A8' : p.pity < cap * 0.82 ? '#5CC8FF' : '#FFB524', opacity: 0.85 }} title={`${p.name} · ${p.pity} 抽`}>
                         <div className="pointer-events-none absolute -top-14 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-white/10 bg-ink-800 px-2 py-1 text-[10px] text-ink-50 group-hover:block">{p.name}<br />{p.pity} 抽 · {shortDate(p.time)}</div>
                       </div>
                     ))}
                     <div className="absolute inset-x-4 bottom-[calc(176px*0.0)]" />
                   </div>
                 )}
-                <div className="mt-2 flex justify-between text-[10px] text-ink-400"><span>0</span><span>软保底 74</span><span>保底 90</span></div>
+                <div className="mt-2 flex justify-between text-[10px] text-ink-400"><span>0</span><span>硬保底 {cap}</span></div>
               </div>
             </Card>
             <Card className="lg:col-span-2">

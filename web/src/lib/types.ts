@@ -240,7 +240,7 @@ export interface Meta {
   condition_labels: Record<string, string>
   auto_conditions: string[]
   skill_groups: Record<string, string>
-  gacha: { types: { type: number; name: string; key: string }[] }
+  gacha: { types: { type: number; name: string; key: string; pity?: number | null }[] }
 }
 
 export interface GachaItem {

@@ -243,11 +243,16 @@ def create_app(data_dir: str | None = None, web_dist: str | None = None) -> Fast
             "auto_conditions": sorted(AUTO_CONDITIONS),
             "skill_groups": GROUP_ZH,
             "gacha": {
+                # pity 一并下发：前端不另写一份上限表，避免两边漂移
                 "types": [
-                    {"type": 2001, "name": "独家频段", "key": "exclusive"},
-                    {"type": 3001, "name": "音擎频段", "key": "wengine"},
-                    {"type": 5001, "name": "邦布频段", "key": "bangboo"},
-                    {"type": 1001, "name": "常驻频段", "key": "standard"},
+                    {"type": 2001, "name": "独家频段", "key": "exclusive",
+                     "pity": gacha_analysis.PITY_CAP.get("2001")},
+                    {"type": 3001, "name": "音擎频段", "key": "wengine",
+                     "pity": gacha_analysis.PITY_CAP.get("3001")},
+                    {"type": 5001, "name": "邦布频段", "key": "bangboo",
+                     "pity": gacha_analysis.PITY_CAP.get("5001")},
+                    {"type": 1001, "name": "常驻频段", "key": "standard",
+                     "pity": gacha_analysis.PITY_CAP.get("1001")},
                 ]
             },
         }
